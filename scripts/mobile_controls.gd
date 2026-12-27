@@ -3,6 +3,7 @@ extends CanvasLayer
 signal interact_tapped
 signal customise_tapped
 signal dealership_tapped
+signal character_tapped
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -98,6 +99,19 @@ func _build_touch_controls(root: Control) -> void:
 	dealer_button.add_theme_font_size_override("font_size", 13)
 	dealer_button.pressed.connect(func(): dealership_tapped.emit())
 	root.add_child(dealer_button)
+	var character_button := Button.new()
+	character_button.text = "CHARACTER"
+	character_button.anchor_left = 0.5
+	character_button.anchor_right = 0.5
+	character_button.anchor_top = 1.0
+	character_button.anchor_bottom = 1.0
+	character_button.offset_left = -92
+	character_button.offset_right = 92
+	character_button.offset_top = -214
+	character_button.offset_bottom = -158
+	character_button.add_theme_font_size_override("font_size", 13)
+	character_button.pressed.connect(func(): character_tapped.emit())
+	root.add_child(character_button)
 
 func _make_hold_button(root: Control, caption: String, action: String, offset: Vector2, button_size: Vector2 = Vector2(64, 64)) -> Button:
 	var button := Button.new()
