@@ -188,3 +188,8 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Optional fictional eight-minute custody stay, with a timer and return to the saved entry location when complete.
 - Recreation friendship interaction and visitor-request activity.
 - This is fictional game role-play, not a simulation of real detention procedures.
+
+### Court-to-detention connection
+- Completing the fictional court hearing now transfers the player character directly to the City Detention Centre.
+- The court's sentence duration is passed to the detention timer, so both locations use the same in-game custody period.
+- The character returns to the location outside the facility when the sentence timer completes.
