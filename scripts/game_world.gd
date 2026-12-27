@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player_controller.gd")
 const CAR_SCRIPT = preload("res://scripts/car_controller.gd")
 const MOBILE_CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
+const TRAFFIC_SCRIPT = preload("res://scripts/traffic_car.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -13,6 +14,7 @@ func _ready() -> void:
 	add_child(controls)
 	_spawn_player()
 	_spawn_pedestrians()
+	_spawn_traffic()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -121,3 +123,18 @@ func _spawn_pedestrians() -> void:
 		pedestrian.set_script(PEDESTRIAN_SCRIPT)
 		add_child(pedestrian)
 		pedestrian.call("setup", routes[i][0], routes[i][1], 0.9 + float(i % 3) * 0.18)
+
+func _spawn_traffic() -> void:
+	# Four lightweight ambient cars loop along the straight roads.
+	var traffic_routes := [
+		[Vector3(-3.4, 0.15, 68.0), Vector3(-3.4, 0.15, -68.0), Color(0.12, 0.38, 0.72), 9.0],
+		[Vector3(3.4, 0.15, -68.0), Vector3(3.4, 0.15, 68.0), Color(0.72, 0.18, 0.08), 8.2],
+		[Vector3(-68.0, 0.15, 3.4), Vector3(68.0, 0.15, 3.4), Color(0.68, 0.62, 0.34), 8.7],
+		[Vector3(68.0, 0.15, -3.4), Vector3(-68.0, 0.15, -3.4), Color(0.18, 0.48, 0.32), 9.4]
+	]
+	for i in range(traffic_routes.size()):
+		var traffic_car := Node3D.new()
+		traffic_car.name = "TrafficCar_%02d" % (i + 1)
+		traffic_car.set_script(TRAFFIC_SCRIPT)
+		add_child(traffic_car)
+		traffic_car.call("setup", traffic_routes[i][0], traffic_routes[i][1], traffic_routes[i][2], traffic_routes[i][3])
