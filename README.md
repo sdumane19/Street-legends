@@ -121,3 +121,12 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - A City Hospital landmark has been added to the outer district, with a marked entrance, medical cross and front windows.
 - An ambient ambulance drives along an outer district road with alternating emergency lightbar effects.
 - Emergency services are currently city-life scenery and traffic; interactive treatment and rescue missions are planned for a later milestone.
+
+
+### Airport and passport travel
+- Outlaw International Airport terminal and runway landmark added to the outer district.
+- Passport office issues a saved in-game passport for $300 using the city wallet.
+- Three fictional destinations are available from the flight desk, each with its own ticket fare and arrival point.
+- Flights require an issued passport and enough in-game cash; travel saves wallet changes and relocates the player to the destination hub.
+- This is an in-game travel system with fictional destinations, not a real border or travel guide.
+- Android players can open the flight desk with the AIRPORT / FLIGHTS button when at the terminal; keyboard players use E nearby.
