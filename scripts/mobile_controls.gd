@@ -37,7 +37,7 @@ func _build_hud(root: Control) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	root.add_child(panel)
 	var label := Label.new()
-	label.text = "STREET LIFE  •  FREE ROAM\nCITY DISTRICT  |  DAY 01"
+	label.text = "THE OUTLAW  •  AFTER DARK\nCITY DISTRICT  |  FREE ROAM"
 	label.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78))
 	label.add_theme_font_size_override("font_size", 15)
 	panel.add_child(label)
