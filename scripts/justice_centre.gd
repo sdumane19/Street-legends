@@ -149,8 +149,13 @@ func _hearing() -> void:
 		_status.text = "There is no active case. Open a case first."
 		return
 	_hearing_done = true
-	_sentence_timer.start()
-	_status.text = "The judge has heard both sides with the defence lawyer and prosecutor. The fictional sentence is "+str(_sentence_left)+" time units. Each unit is 30 seconds of game time. You can use recreation time to meet people and make friends."
+	var detention := get_node_or_null("../CityDetentionFacility")
+	if detention != null and detention.has_method("start_court_sentence"):
+		detention.call("start_court_sentence", _sentence_left)
+		_sentence_timer.start()
+		_status.text = "The judge has heard both sides with the defence lawyer and prosecutor. The fictional sentence is "+str(_sentence_left)+" time units. Your character has been transferred to the City Detention Centre. Each unit is 30 seconds of game time. Recreation and visitor activities are available there."
+	else:
+		_status.text = "The hearing is complete, but the detention facility is not available in this session."
 
 func _make_friend() -> void:
 	_friendship += 1
