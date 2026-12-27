@@ -1,10 +1,10 @@
 ; Engine configuration file.
-; CROSSROADS: CITY LEGENDS - Godot 4 starter project
+; THE OUTLAW: AFTER DARK - Godot 4 starter project
 
 config_version=5
 
 [application]
-config/name="CROSSROADS: CITY LEGENDS"
+config/name="THE OUTLAW: AFTER DARK"
 run/main_scene="res://scenes/main.tscn"
 
 [rendering]
