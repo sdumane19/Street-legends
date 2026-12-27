@@ -43,3 +43,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 A polished, enormous open world with the scale and fidelity of a major AAA release takes a large team and years of production. This project will grow through smaller playable milestones, with performance considered for Android from the beginning.
 
 **Testing note:** The latest scripts have been committed to GitHub, but the new job system and recent world changes still need to be run in Godot on desktop and Android.
+
+### Traffic signals
+- Four animated traffic signals cycle through red, green, and amber at the starter intersection.
+- Traffic signal heads are connected to the city power group and go dark during simulated load-shedding, then return when power is restored.
