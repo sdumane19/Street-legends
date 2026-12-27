@@ -17,6 +17,8 @@ var _passport_owned := false
 var _selected_flight := -1
 var _boarding_active := false
 var _boarding_timer := 0.0
+var _checked_in := false
+var _boarding_pass_code := ""
 
 func _ready() -> void:
 	_jobs = get_node_or_null("../CityJobs")
@@ -28,7 +30,9 @@ func _ready() -> void:
 	_build_terminal_interior()
 	_build_aircraft_and_apron()
 	_build_airport_ground_service()
+	_build_security_checkpoint()
 	_spawn_passengers()
+	_spawn_gate_staff()
 	_load_passport()
 	_build_ui()
 	var controls := get_tree().get_first_node_in_group("mobile_controls")
@@ -140,6 +144,10 @@ func _build_ui() -> void:
 		flight_button.text = str(FLIGHTS[i]["name"])+"  •  $"+str(FLIGHTS[i]["fare"])
 		flight_button.pressed.connect(_select_flight.bind(i))
 		stack.add_child(flight_button)
+	var checkin_button := Button.new()
+	checkin_button.text = "CHECK IN • GET BOARDING PASS"
+	checkin_button.pressed.connect(_complete_checkin)
+	stack.add_child(checkin_button)
 	var board_button := Button.new()
 	board_button.text = "BOARD SELECTED FLIGHT"
 	board_button.pressed.connect(_begin_boarding)
@@ -193,6 +201,8 @@ func _select_flight(index: int) -> void:
 	if index < 0 or index >= FLIGHTS.size():
 		return
 	_selected_flight = index
+	_checked_in = false
+	_boarding_pass_code = ""
 	var flight: Dictionary = FLIGHTS[index]
 	_status.text = "SELECTED: "+str(flight["name"])+"\\nFare: $"+str(flight["fare"])+"\\nGet your passport, then board."
 
@@ -204,6 +214,9 @@ func _begin_boarding() -> void:
 		return
 	if _selected_flight < 0 or _selected_flight >= FLIGHTS.size():
 		_status.text = "Choose a destination before boarding."
+		return
+	if not _checked_in:
+		_status.text = "Check in at the desk and receive your boarding pass first."
 		return
 	if _jobs == null:
 		_status.text = "Travel desk unavailable."
@@ -217,7 +230,7 @@ func _begin_boarding() -> void:
 	_jobs.call("_save_profile")
 	_boarding_active = true
 	_boarding_timer = 4.0
-	_status.text = "BOARDING PASS ACCEPTED\\nPlease wait at the gate."
+	_status.text = "BOARDING PASS "+_boarding_pass_code+" ACCEPTED\\nPlease wait at the gate."
 
 func _complete_flight() -> void:
 	if _selected_flight < 0 or _selected_flight >= FLIGHTS.size():
@@ -309,6 +322,48 @@ func _spawn_passengers() -> void:
 		passenger.call("setup",routes[i][0],routes[i][1],0.35 + float(i % 2) * 0.12)
 
  
+
+func _complete_checkin() -> void:
+	if not _passport_owned:
+		_status.text = "Please visit the passport office before check-in."
+		return
+	if _selected_flight < 0 or _selected_flight >= FLIGHTS.size():
+		_status.text = "Choose your destination before checking in."
+		return
+	_checked_in = true
+	_boarding_pass_code = "OA-%03d" % (100 + _selected_flight * 37 + int(Time.get_ticks_msec() / 1000.0) % 800)
+	var flight: Dictionary = FLIGHTS[_selected_flight]
+	_status.text = "CHECK-IN COMPLETE\\nBOARDING PASS: "+_boarding_pass_code+"\\nDestination: "+str(flight["name"])+"\\nProceed to the marked gate."
+
+func _build_security_checkpoint() -> void:
+	# Friendly, non-interactive airport set dressing: a simple arch and luggage belt.
+	_add_box(Vector3(0.22,2.8,0.22),Vector3(-8.4,1.4,70.8),Color(0.66,0.72,0.76),false)
+	_add_box(Vector3(0.22,2.8,0.22),Vector3(-5.6,1.4,70.8),Color(0.66,0.72,0.76),false)
+	_add_box(Vector3(3.0,0.22,0.22),Vector3(-7.0,2.8,70.8),Color(0.66,0.72,0.76),false)
+	_add_box(Vector3(2.1,0.85,1.5),Vector3(-7.0,0.55,73.0),Color(0.18,0.23,0.28),false)
+	_add_box(Vector3(1.5,0.12,0.9),Vector3(-7.0,1.05,73.0),Color(0.10,0.15,0.18),false)
+	_add_box(Vector3(0.5,0.18,0.16),Vector3(-7.0,2.35,70.66),Color(0.24,0.72,0.62),false)
+	var sign := Label3D.new()
+	sign.text = "SECURITY CHECKPOINT"
+	sign.position = Vector3(-7.0,3.35,70.7)
+	sign.font_size = 18
+	sign.pixel_size = 0.009
+	sign.modulate = Color(0.55,0.92,0.82)
+	add_child(sign)
+
+func _spawn_gate_staff() -> void:
+	var staff_script = preload("res://scripts/pedestrian.gd")
+	var staff_routes := [
+		[Vector3(-7.5,0.15,62.0),Vector3(-7.0,0.15,62.0)],
+		[Vector3(7.0,0.15,73.0),Vector3(7.5,0.15,73.0)]
+	]
+	for i in range(staff_routes.size()):
+		var staff := Node3D.new()
+		staff.name = "AirportGateStaff_%02d" % (i + 1)
+		staff.set_script(staff_script)
+		add_child(staff)
+		staff.call("setup",staff_routes[i][0],staff_routes[i][1],0.18)
+
 func _build_aircraft_and_apron() -> void:
 	_add_box(Vector3(34,0.08,25),Vector3(17,0.04,91),Color(0.20,0.22,0.24),false)
 	for stand in range(2):
