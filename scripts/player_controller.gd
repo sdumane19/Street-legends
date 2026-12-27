@@ -30,6 +30,7 @@ func _build_body() -> void:
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.38
 	mesh.height = 1.8
+	visual.name = "CharacterVisual"
 	visual.mesh = mesh
 	visual.position.y = 0.9
 	var material := StandardMaterial3D.new()
