@@ -13,6 +13,11 @@ var _dialogue_time: float = 0.0
 var _e_was_down: bool = false
 var _talk_index: int = -1
 var _talk_lines: Array[String] = ["Hey! Welcome to the neighbourhood.", "Busy day in the city today.", "The park is a good place to relax."]
+var _npc_id := ""
+var _friendship := 0
+var _conversation_count := 0
+var _city_reputation := 0
+var _relationship_label: Label3D
 
 func setup(start_point: Vector3, end_point: Vector3, speed: float = 1.15) -> void:
 	position = start_point
@@ -23,6 +28,8 @@ func setup(start_point: Vector3, end_point: Vector3, speed: float = 1.15) -> voi
 
 func _ready() -> void:
 	add_to_group("city_pedestrians")
+	_npc_id = name.strip_edges().replace(" ", "_")
+	_load_relationship()
 	_build_person()
 	_build_interaction_labels()
 	var controls := get_tree().get_first_node_in_group("mobile_controls")
@@ -119,6 +126,14 @@ func _build_interaction_labels() -> void:
 	_dialogue.modulate = Color(1.0, 1.0, 0.92)
 	_dialogue.visible = false
 	add_child(_dialogue)
+	_relationship_label = Label3D.new()
+	_relationship_label.font_size = 24
+	_relationship_label.pixel_size = 0.005
+	_relationship_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_relationship_label.position = Vector3(0, 3.25, 0)
+	_relationship_label.modulate = Color(0.55, 0.9, 1.0)
+	_relationship_label.visible = false
+	add_child(_relationship_label)
 
 func _is_nearest_interactable(player: Node3D) -> bool:
 	var nearest: Node3D = null
@@ -138,10 +153,24 @@ func _try_talk() -> void:
 		return
 	if not _is_nearest_interactable(player):
 		return
+	_conversation_count += 1
+	_friendship = mini(100, _friendship + 2)
+	if _conversation_count % 3 == 0:
+		_city_reputation = mini(100, _city_reputation + 1)
+	_save_relationship()
 	_talk_index = (_talk_index + 1) % _talk_lines.size()
-	_dialogue.text = _talk_lines[_talk_index]
+	var greeting := _talk_lines[_talk_index]
+	if _conversation_count == 1:
+		greeting = "Hey, I'm glad you came over. " + greeting
+	elif _friendship >= 20:
+		greeting = "Good to see you again, friend! " + greeting
+	elif _conversation_count > 1:
+		greeting = "We spoke " + str(_conversation_count) + " times now. " + greeting
+	_dialogue.text = greeting
 	_dialogue.visible = true
-	_dialogue_time = 3.2
+	_dialogue_time = 4.0
+	_relationship_label.text = "FRIENDSHIP  " + str(_friendship) + " / 100"
+	_relationship_label.visible = true
 	_prompt.visible = false
 	var to_player := player.global_position - global_position
 	to_player.y = 0.0
@@ -158,6 +187,8 @@ func _process(delta: float) -> void:
 	if _dialogue_time > 0.0:
 		_dialogue_time = maxf(0.0, _dialogue_time - delta)
 		_dialogue.visible = _dialogue_time > 0.0
+		if _relationship_label != null:
+			_relationship_label.visible = _dialogue_time > 0.0
 	var e_down := Input.is_key_pressed(KEY_E)
 	if e_down and not _e_was_down:
 		_try_talk()
@@ -177,3 +208,19 @@ func _process(delta: float) -> void:
 	for i in range(_limbs.size()):
 		var swing := sin(_phase + (PI if i % 2 == 0 else 0.0)) * 0.42 if moving else 0.0
 		_limbs[i].rotation.x = swing
+
+
+func _load_relationship() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://outlaw_relationships.cfg") == OK:
+		_friendship = int(config.get_value("people", _npc_id + "_friendship", 0))
+		_conversation_count = int(config.get_value("people", _npc_id + "_conversations", 0))
+		_city_reputation = int(config.get_value("city", "reputation", 0))
+
+func _save_relationship() -> void:
+	var config := ConfigFile.new()
+	config.load("user://outlaw_relationships.cfg")
+	config.set_value("people", _npc_id + "_friendship", _friendship)
+	config.set_value("people", _npc_id + "_conversations", _conversation_count)
+	config.set_value("city", "reputation", _city_reputation)
+	config.save("user://outlaw_relationships.cfg")
