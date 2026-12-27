@@ -4,6 +4,7 @@ var _elapsed: float = 0.0
 var _heads: Array[Dictionary] = []
 
 func _ready() -> void:
+	add_to_group("traffic_signal_controller")
 	_build_signal(Vector3(-10.2, 0.0, -10.2))
 	_build_signal(Vector3(10.2, 0.0, -10.2))
 	_build_signal(Vector3(-10.2, 0.0, 10.2))
@@ -69,3 +70,7 @@ func _process(delta: float) -> void:
 		var bulbs: Array = head_data["bulbs"]
 		for i in range(bulbs.size()):
 			bulbs[i].visible = (i == active_bulb)
+
+func is_green() -> bool:
+	var phase := fposmod(_elapsed, 12.0)
+	return phase >= 5.0 and phase < 10.0
