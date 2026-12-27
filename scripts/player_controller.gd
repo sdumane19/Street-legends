@@ -17,6 +17,8 @@ var _hair_visual: MeshInstance3D
 var _accessory_visual: MeshInstance3D
 var _animated_limbs: Array[Node3D] = []
 var _walk_phase := 0.0
+var _outfit_material: StandardMaterial3D
+var _skin_material: StandardMaterial3D
 var _left_arm_pivot: Node3D
 var _right_arm_pivot: Node3D
 var _left_leg_pivot: Node3D
@@ -39,9 +41,11 @@ func _build_body() -> void:
 	collision.position.y = 0.9
 	add_child(collision)
 	var outfit := StandardMaterial3D.new()
+	_outfit_material = outfit
 	outfit.albedo_color = Color(0.055, 0.065, 0.085)
 	outfit.roughness = 0.86
 	var skin := StandardMaterial3D.new()
+	_skin_material = skin
 	skin.albedo_color = Color(0.43, 0.25, 0.17)
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.02, 0.018, 0.016)
@@ -219,10 +223,10 @@ func set_character_appearance(outfit_color: Color, skin_color: Color, hair_style
 		if is_instance_valid(clothing_part):
 			clothing_part.material_override = outfit
 	if _head_visual != null:
-		var skin := StandardMaterial3D.new()
-		skin.albedo_color = skin_color
-		skin.roughness = 0.9
-		_head_visual.material_override = skin
+		if _skin_material != null:
+			_skin_material.albedo_color = skin_color
+			_skin_material.roughness = 0.9
+			_head_visual.material_override = _skin_material
 	if _hair_visual != null:
 		_hair_visual.scale = Vector3(1.0, 1.0, 1.0)
 		if hair_style == 1:
