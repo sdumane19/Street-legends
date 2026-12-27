@@ -25,6 +25,9 @@ const JOBS: Array[Dictionary] = [
 ]
 
 var cash: int = 500
+var completed_jobs: int = 0
+var outfit_index: int = 0
+const OUTFIT_COLORS: Array[Color] = [Color(0.12, 0.28, 0.62), Color(0.16, 0.48, 0.34), Color(0.48, 0.20, 0.16)]
 var _active_job: Dictionary = {}
 var _player: Node3D
 var _car: Node3D
@@ -32,6 +35,8 @@ var _controls: Node
 var _status_label: Label
 var _cash_label: Label
 var _prompt_label: Label
+var _profile_label: Label
+var _outfit_label: Label
 var _destination_marker: MeshInstance3D
 
 func _ready() -> void:
@@ -43,7 +48,9 @@ func _ready() -> void:
 	if _controls != null and _controls.has_signal("interact_tapped"):
 		_controls.interact_tapped.connect(_interact)
 	_build_job_stations()
+	_load_profile()
 	_build_hud()
+	_apply_outfit()
 	_update_hud()
 
 func _build_job_stations() -> void:
@@ -105,13 +112,24 @@ func _build_hud() -> void:
 	_prompt_label.add_theme_color_override("font_color", Color(0.42, 0.92, 0.68))
 	_prompt_label.add_theme_font_size_override("font_size", 13)
 	stack.add_child(_prompt_label)
+	_profile_label = Label.new()
+	_profile_label.add_theme_color_override("font_color", Color(0.72, 0.82, 0.94))
+	_profile_label.add_theme_font_size_override("font_size", 12)
+	stack.add_child(_profile_label)
+	_outfit_label = Label.new()
+	_outfit_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.36))
+	_outfit_label.add_theme_font_size_override("font_size", 12)
+	stack.add_child(_outfit_label)
 
 func _process(_delta: float) -> void:
 	_update_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
-		_interact()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_E:
+			_interact()
+		elif event.keycode == KEY_C:
+			_cycle_outfit()
 
 func _actor_position() -> Vector3:
 	if _car != null and bool(_car.get("driving")):
@@ -152,6 +170,8 @@ func _start_job(index: int) -> void:
 func _complete_job() -> void:
 	var reward := int(_active_job["reward"])
 	cash += reward
+	completed_jobs += 1
+	_save_profile()
 	var completed_name := str(_active_job["name"])
 	_active_job.clear()
 	if _destination_marker != null:
@@ -173,10 +193,46 @@ func _set_destination_marker(destination: Vector3) -> void:
 	_destination_marker.material_override = _glow_material(Color(0.12, 0.82, 0.95))
 	add_child(_destination_marker)
 
+
+func _load_profile() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://outlaw_save.cfg") == OK:
+		cash = int(config.get_value("profile", "cash", 500))
+		completed_jobs = int(config.get_value("profile", "completed_jobs", 0))
+		outfit_index = clampi(int(config.get_value("profile", "outfit_index", 0)), 0, OUTFIT_COLORS.size() - 1)
+
+func _save_profile() -> void:
+	var config := ConfigFile.new()
+	config.set_value("profile", "cash", cash)
+	config.set_value("profile", "completed_jobs", completed_jobs)
+	config.set_value("profile", "outfit_index", outfit_index)
+	config.save("user://outlaw_save.cfg")
+
+func _cycle_outfit() -> void:
+	outfit_index = (outfit_index + 1) % OUTFIT_COLORS.size()
+	_apply_outfit()
+	_save_profile()
+	_update_hud()
+
+func _apply_outfit() -> void:
+	if _player == null:
+		return
+	var visual := _player.get_node_or_null("CharacterVisual") as MeshInstance3D
+	if visual == null:
+		return
+	var material := StandardMaterial3D.new()
+	material.albedo_color = OUTFIT_COLORS[outfit_index]
+	material.roughness = 0.82
+	visual.material_override = material
+
 func _update_hud() -> void:
 	if _cash_label == null:
 		return
 	_cash_label.text = "WALLET   $" + str(cash)
+	if _profile_label != null:
+		_profile_label.text = "PROFILE  •  Jobs completed: " + str(completed_jobs)
+	if _outfit_label != null:
+		_outfit_label.text = "OUTFIT  •  " + ["MIDNIGHT BLUE", "CITY GREEN", "SUNSET RED"][outfit_index] + "  •  Press C to change"
 	if not _active_job.is_empty():
 		var destination: Vector3 = _active_job["destination"]
 		var distance := int(_actor_position().distance_to(destination))
