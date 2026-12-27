@@ -11,6 +11,7 @@ const DAY_NIGHT_SCRIPT = preload("res://scripts/day_night_manager.gd")
 const CITY_JOBS_SCRIPT = preload("res://scripts/city_jobs.gd")
 const DEALERSHIP_SCRIPT = preload("res://scripts/vehicle_dealership.gd")
 const CHARACTER_CREATOR_SCRIPT = preload("res://scripts/character_creator.gd")
+const CLOTHING_STORE_SCRIPT = preload("res://scripts/clothing_store.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_spawn_city_jobs()
 	_spawn_vehicle_dealership()
 	_spawn_character_creator()
+	_spawn_clothing_store()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -281,3 +283,9 @@ func _spawn_character_creator() -> void:
 	creator.name = "CharacterCreator"
 	creator.set_script(CHARACTER_CREATOR_SCRIPT)
 	add_child(creator)
+
+func _spawn_clothing_store() -> void:
+	var store := Node3D.new()
+	store.name = "ClothingStore"
+	store.set_script(CLOTHING_STORE_SCRIPT)
+	add_child(store)
