@@ -18,6 +18,10 @@ var _friendship := 0
 var _conversation_count := 0
 var _city_reputation := 0
 var _relationship_label: Label3D
+var _routine_label: Label3D
+var _routine_key := -1
+var _routine_role := 0
+var _routine_activity := "WALKING"
 
 func setup(start_point: Vector3, end_point: Vector3, speed: float = 1.15) -> void:
 	position = start_point
@@ -29,6 +33,7 @@ func setup(start_point: Vector3, end_point: Vector3, speed: float = 1.15) -> voi
 func _ready() -> void:
 	add_to_group("city_pedestrians")
 	_npc_id = name.strip_edges().replace(" ", "_")
+	_routine_role = absi(name.hash()) % 4
 	_load_relationship()
 	_build_person()
 	_build_interaction_labels()
@@ -134,6 +139,14 @@ func _build_interaction_labels() -> void:
 	_relationship_label.modulate = Color(0.55, 0.9, 1.0)
 	_relationship_label.visible = false
 	add_child(_relationship_label)
+	_routine_label = Label3D.new()
+	_routine_label.font_size = 22
+	_routine_label.pixel_size = 0.005
+	_routine_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_routine_label.position = Vector3(0, 2.55, 0)
+	_routine_label.modulate = Color(0.72, 0.88, 1.0)
+	_routine_label.visible = false
+	add_child(_routine_label)
 
 func _is_nearest_interactable(player: Node3D) -> bool:
 	var nearest: Node3D = null
@@ -182,6 +195,11 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var nearby := player != null and global_position.distance_to(player.global_position) <= 2.8 and _is_nearest_interactable(player)
 	_prompt.visible = nearby and _dialogue_time <= 0.0
+	if nearby and _routine_label != null:
+		_routine_label.visible = true
+	elif _routine_label != null and _dialogue_time <= 0.0:
+		_routine_label.visible = false
+	_update_daily_routine()
 	if _dialogue_time > 0.0:
 		_dialogue_time = maxf(0.0, _dialogue_time - delta)
 		_dialogue.visible = _dialogue_time > 0.0
@@ -225,3 +243,33 @@ func _save_relationship() -> void:
 	config.set_value("people", _npc_id + "_conversations", _conversation_count)
 	config.set_value("city", "reputation", _city_reputation)
 	config.save("user://outlaw_relationships.cfg")
+
+
+func _update_daily_routine() -> void:
+	var managers := get_tree().get_nodes_in_group("day_night_manager")
+	if managers.is_empty():
+		return
+	var manager := managers[0]
+	var hour := int(manager.get_meta("city_hour", 12))
+	var period_key := int(hour / 3)
+	if period_key == _routine_key:
+		return
+	_routine_key = period_key
+	var activities := [
+		["COMMUTING", "AT WORK", "HEADING HOME", "RESTING"],
+		["MORNING WALK", "WORKING", "PARK BREAK", "EVENING STROLL"],
+		["OPENING SHOP", "HELPING CUSTOMERS", "CLOSING UP", "GOING HOME"],
+		["HEADING TO CLASS", "STUDYING", "MEETING FRIENDS", "HEADING HOME"]
+	]
+	_routine_activity = activities[_routine_role][period_key % 4]
+	walk_speed = 0.75 if hour >= 22 or hour < 6 else (1.25 if hour >= 7 and hour < 18 else 1.0)
+	if _routine_label != null:
+		_routine_label.text = _routine_activity
+	if _routine_role == 0 and hour >= 22:
+		_target = _start
+	elif _routine_role == 1 and hour >= 6 and hour < 18:
+		_target = _end
+	elif _routine_role == 2 and hour >= 10 and hour < 21:
+		_target = _end
+	else:
+		_target = _start if _target == _end else _end
