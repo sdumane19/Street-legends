@@ -6,6 +6,7 @@ var _end: Vector3
 var _target: Vector3
 var _paint := Color(0.18, 0.42, 0.68)
 var _brake_lights: Array[MeshInstance3D] = []
+var _current_speed: float = 0.0
 
 func setup(start_point: Vector3, end_point: Vector3, paint: Color, speed: float = 9.0) -> void:
 	position = start_point
@@ -14,6 +15,7 @@ func setup(start_point: Vector3, end_point: Vector3, paint: Color, speed: float 
 	_target = _end
 	_paint = paint
 	cruise_speed = speed
+	_current_speed = speed
 
 func _ready() -> void:
 	_build_vehicle()
@@ -71,9 +73,8 @@ func _process(delta: float) -> void:
 	var signal_controller := get_tree().get_first_node_in_group("traffic_signal_controller")
 	var should_stop := near_intersection and signal_controller != null and not bool(signal_controller.call("is_green"))
 	var target_speed := 0.0 if should_stop else cruise_speed
-	var current_speed := cruise_speed if not should_stop else 0.0
-	current_speed = move_toward(current_speed, target_speed, 18.0 * delta)
-	global_position += direction.normalized() * current_speed * delta
+	_current_speed = move_toward(_current_speed, target_speed, 18.0 * delta)
+	global_position += direction.normalized() * _current_speed * delta
 	for brake_light in _brake_lights:
 		var material := brake_light.material_override as StandardMaterial3D
 		if material != null:
