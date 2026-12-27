@@ -146,3 +146,10 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Airport travelers can select a destination, complete check-in and receive a fictional boarding-pass code before boarding.
 - Boarding now requires a passport, a selected flight and a completed check-in; the gate displays a short acceptance countdown before travel.
 - Added two ambient airport staff NPCs near the check-in and gate areas. Security is represented as a simple, friendly game checkpoint without real-world screening or bypass instructions.
+
+
+### City police and public safety centre
+- Added a public-facing City Police & Public Safety building in the outer district, with an open-front reception hall, service counters, information board and a marked public entrance.
+- Two procedural staff NPCs provide ambient activity around the reception area.
+- Players can open the public desk nearby with E or the mobile INTERACT button, read community information and register a visit saved to the local profile.
+- This is a fictional civic-service location for role-play and community interactions; it does not simulate real police procedures or provide real-world law-enforcement guidance.
