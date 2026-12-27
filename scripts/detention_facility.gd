@@ -169,6 +169,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E and _nearby():
 		_interact()
 
+func start_court_sentence(duration_units: int) -> void:
+	# Court-issued fictional sentences use the same 30-second game-time units as the court.
+	_in_custody = true
+	_remaining = maxi(1, duration_units)
+	if _player != null:
+		_entry_position = _player.global_position
+		_player.global_position = FACILITY_POS + Vector3(0,1.2,4.0)
+	_timer.start()
+	if _status != null:
+		_status.text = "The judge's decision has been recorded. Your character has been transferred to the City Detention Centre. Time remaining: "+str(_remaining*30)+" seconds."
+
 func _begin_stay() -> void:
 	if _in_custody:
 		_status.text = "Your fictional stay is already active."
