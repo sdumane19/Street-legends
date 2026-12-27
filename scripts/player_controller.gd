@@ -5,12 +5,16 @@ extends CharacterBody3D
 @export var acceleration: float = 18.0
 @export var gravity: float = 22.0
 @export var mouse_sensitivity: float = 0.0025
+@export var touch_sensitivity: float = 0.004
 
 var look_pitch: float = -0.18
 var camera_pivot: Node3D
 var player_camera: Camera3D
+var mobile_controls: Node
+var _touch_look_index: int = -1
 
 func _ready() -> void:
+	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
 	_build_body()
 	_build_camera()
 
@@ -61,17 +65,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		look_pitch = clamp(look_pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
-		camera_pivot.rotation.x = look_pitch
+		_apply_look(event.relative, mouse_sensitivity)
+	elif event is InputEventScreenTouch:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
+			_touch_look_index = event.index
+		elif not event.pressed and event.index == _touch_look_index:
+			_touch_look_index = -1
+	elif event is InputEventScreenDrag and event.index == _touch_look_index:
+		_apply_look(event.relative, touch_sensitivity)
+
+func _apply_look(relative: Vector2, sensitivity: float) -> void:
+	rotate_y(-relative.x * sensitivity)
+	look_pitch = clamp(look_pitch - relative.y * sensitivity, -0.85, 0.35)
+	camera_pivot.rotation.x = look_pitch
 
 func _physics_process(delta: float) -> void:
 	var input_dir := Vector2.ZERO
 	input_dir.x = float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	input_dir.y = float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
-	input_dir = input_dir.normalized()
+	if mobile_controls != null:
+		input_dir += mobile_controls.get_move_vector()
+	input_dir = input_dir.limit_length(1.0)
 	var direction := (global_transform.basis.x * input_dir.x + global_transform.basis.z * input_dir.y).normalized()
-	var target_speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) else walk_speed
+	var sprinting := Input.is_key_pressed(KEY_SHIFT)
+	var target_speed := sprint_speed if sprinting else walk_speed
 	velocity.x = move_toward(velocity.x, direction.x * target_speed, acceleration * delta)
 	velocity.z = move_toward(velocity.z, direction.z * target_speed, acceleration * delta)
 	if not is_on_floor():
