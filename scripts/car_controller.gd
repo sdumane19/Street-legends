@@ -32,6 +32,7 @@ var rim_style: int = 0
 var vehicle_condition: float = 100.0
 var _damage_marks: Array[MeshInstance3D] = []
 var _impact_cooldown := 0.0
+var fuel_level: float = 100.0
 
 func _ready() -> void:
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
@@ -301,6 +302,10 @@ func _physics_process(delta: float) -> void:
 		steer += touch_move.x
 		mobile_brake = mobile_controls.is_braking()
 	throttle = clamp(throttle, -1.0, 1.0)
+	if fuel_level <= 0.0 and throttle > 0.0:
+		throttle = 0.0
+	if absf(throttle) > 0.05:
+		fuel_level = maxf(0.0, fuel_level - (0.045 + absf(speed) * 0.0018) * delta)
 	steer = clamp(steer, -1.0, 1.0)
 	_steering_input = steer
 	if mobile_brake:
