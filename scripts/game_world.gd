@@ -16,6 +16,7 @@ const PROPERTY_HOME_SCRIPT = preload("res://scripts/property_home.gd")
 const VEHICLE_WORKSHOP_SCRIPT = preload("res://scripts/vehicle_workshop.gd")
 const VEHICLE_REPAIR_SCRIPT = preload("res://scripts/vehicle_repair_shop.gd")
 const FUEL_STATION_SCRIPT = preload("res://scripts/fuel_station.gd")
+const POLICE_PATROL_SCRIPT = preload("res://scripts/police_patrol_car.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -273,6 +274,19 @@ func _spawn_traffic() -> void:
 		traffic_car.set_script(TRAFFIC_SCRIPT)
 		add_child(traffic_car)
 		traffic_car.call("setup", traffic_routes[i][0], traffic_routes[i][1], traffic_routes[i][2], traffic_routes[i][3])
+
+
+	# Calm ambient police patrols follow the outer district roads; they do not chase the player.
+	var patrol_routes := [
+		[Vector3(-45.0,0.15,-68.0),Vector3(-45.0,0.15,68.0)],
+		[Vector3(45.0,0.15,68.0),Vector3(45.0,0.15,-68.0)]
+	]
+	for i in range(patrol_routes.size()):
+		var patrol := Node3D.new()
+		patrol.name = "PolicePatrol_%02d" % (i + 1)
+		patrol.set_script(POLICE_PATROL_SCRIPT)
+		add_child(patrol)
+		patrol.call("setup",patrol_routes[i][0],patrol_routes[i][1],Color(0.82,0.84,0.86),7.0 + float(i) * 0.5)
 
 func _spawn_city_jobs() -> void:
 	var jobs := Node3D.new()
