@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal interact_tapped
+signal customise_tapped
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -69,6 +70,19 @@ func _build_touch_controls(root: Control) -> void:
 	interact_button.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 	interact_button.pressed.connect(func(): interact_tapped.emit())
 	root.add_child(interact_button)
+	var customise_button := Button.new()
+	customise_button.text = "GARAGE / CUSTOMISE"
+	customise_button.anchor_left = 0.5
+	customise_button.anchor_right = 0.5
+	customise_button.anchor_top = 1.0
+	customise_button.anchor_bottom = 1.0
+	customise_button.offset_left = -92
+	customise_button.offset_right = 92
+	customise_button.offset_top = -82
+	customise_button.offset_bottom = -24
+	customise_button.add_theme_font_size_override("font_size", 13)
+	customise_button.pressed.connect(func(): customise_tapped.emit())
+	root.add_child(customise_button)
 
 func _make_hold_button(root: Control, caption: String, action: String, offset: Vector2, button_size: Vector2 = Vector2(64, 64)) -> Button:
 	var button := Button.new()
