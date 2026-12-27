@@ -8,6 +8,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 - Six walking pedestrian characters and four looping ambient traffic cars.
 - Third-person player controller with walking, sprinting, gravity and camera look.
 - Drivable starter car with acceleration, reverse, braking, steering, wheel animation and chase camera.
+- Starter vehicle garage with selectable paint colours, rim finishes and adjustable ride height / stance.
 - Android touch HUD with movement, look, sprint/brake and enter/exit controls.
 - Fictional district load-shedding events that switch streetlights off and on, then restore power.
 - Three playable city jobs: courier run, taxi trip and park crew.
@@ -21,17 +22,18 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 
 ## Controls
 - WASD / Arrow keys: Move and drive
+- C: Open or close vehicle customisation while near the car or driving
 - Shift: Sprint
 - E: Interact, start/finish a job, or enter/exit the starter car
 - Hold right mouse button: Capture mouse and look around
 - Escape: Release mouse
-- Android: on-screen touch controls appear automatically
+- Android: on-screen touch controls appear automatically; use GARAGE / CUSTOMISE near the starter car
 
 ## Roadmap
 1. Test and tune the new job loop and vehicle handling in Godot.
 2. Add more traffic behavior, pedestrian variety and connected neighbourhoods.
 3. Add more jobs, fictional story missions and city activities.
-4. Add vehicle customization, garages, properties and travel systems.
+4. Expand the vehicle garage with more car models, wheel designs and saved builds; then add properties and travel systems.
 5. Explore multiplayer only after the single-player foundation is stable.
 
 ## Design principles
