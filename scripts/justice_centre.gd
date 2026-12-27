@@ -105,7 +105,7 @@ func _build_ui() -> void:
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(intro)
 	var register := Button.new()
-	register.text = "OPEN A FICTIONAL CASE"
+	register.text = "FICTIONAL ARREST / OPEN CASE"
 	register.pressed.connect(_open_case)
 	stack.add_child(register)
 	var hearing := Button.new()
@@ -140,15 +140,16 @@ func _open_case() -> void:
 	_case_number += 1
 	_case_active = true
 	_hearing_done = false
-	_sentence_left = 6
+	_sentence_left = 12
 	_status.text = "Case #"+str(_case_number)+" opened. Your character is awaiting a fair hearing. A defence lawyer and prosecutor have been assigned. No outcome is decided before court."
-	_sentence_timer.start()
+	_sentence_timer.stop()
 
 func _hearing() -> void:
 	if not _case_active:
 		_status.text = "There is no active case. Open a case first."
 		return
 	_hearing_done = true
+	_sentence_timer.start()
 	_status.text = "The judge has heard both sides with the defence lawyer and prosecutor. The fictional sentence is "+str(_sentence_left)+" time units. Each unit is 30 seconds of game time. You can use recreation time to meet people and make friends."
 
 func _make_friend() -> void:
