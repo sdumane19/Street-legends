@@ -23,13 +23,21 @@ var front_wheels: Array[MeshInstance3D] = []
 var visual_root: Node3D
 var _last_speed: float = 0.0
 var _steering_input: float = 0.0
+var paint_targets: Array[MeshInstance3D] = []
+var rim_targets: Array[MeshInstance3D] = []
+var custom_panel: PanelContainer
+var ride_height: float = 0.0
+var rim_style: int = 0
 
 func _ready() -> void:
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
 	if mobile_controls != null:
 		mobile_controls.interact_tapped.connect(_toggle_vehicle)
+		if mobile_controls.has_signal("customise_tapped"):
+			mobile_controls.customise_tapped.connect(_toggle_customisation)
 	_build_vehicle()
 	_build_camera()
+	_build_customisation_ui()
 
 func set_driver(player: CharacterBody3D) -> void:
 	driver = player
@@ -44,9 +52,9 @@ func _build_vehicle() -> void:
 	collision.shape = box_shape
 	collision.position.y = 0.72
 	add_child(collision)
-	_add_visual_box(Vector3(1.95, 0.55, 3.9), Vector3(0, 0.82, 0), Color(0.72, 0.055, 0.035))
+	paint_targets.append(_add_visual_box(Vector3(1.95, 0.55, 3.9), Vector3(0, 0.82, 0), Color(0.72, 0.055, 0.035)))
 	_add_visual_box(Vector3(1.55, 0.62, 1.85), Vector3(0, 1.38, -0.15), Color(0.12, 0.18, 0.23))
-	_add_visual_box(Vector3(1.58, 0.08, 1.92), Vector3(0, 1.72, -0.15), Color(0.72, 0.055, 0.035))
+	paint_targets.append(_add_visual_box(Vector3(1.58, 0.08, 1.92), Vector3(0, 1.72, -0.15), Color(0.72, 0.055, 0.035)))
 	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(-0.62, 0.95, -1.98), Color(1.0, 0.88, 0.58))
 	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(0.62, 0.95, -1.98), Color(1.0, 0.88, 0.58))
 	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(-0.62, 0.92, 1.98), Color(0.85, 0.025, 0.02))
@@ -67,10 +75,25 @@ func _build_vehicle() -> void:
 			wheel.material_override = rubber
 			visual_root.add_child(wheel)
 			wheel_nodes.append(wheel)
+			var rim := MeshInstance3D.new()
+			var rim_mesh := CylinderMesh.new()
+			rim_mesh.top_radius = 0.19
+			rim_mesh.bottom_radius = 0.19
+			rim_mesh.height = 0.255
+			rim.mesh = rim_mesh
+			rim.position = Vector3(x + (0.135 if x > 0.0 else -0.135), 0.42, z)
+			rim.rotation.z = PI * 0.5
+			var rim_material := StandardMaterial3D.new()
+			rim_material.albedo_color = Color(0.68, 0.70, 0.73)
+			rim_material.metallic = 0.82
+			rim_material.roughness = 0.24
+			rim.material_override = rim_material
+			visual_root.add_child(rim)
+			rim_targets.append(rim)
 			if z < 0.0:
 				front_wheels.append(wheel)
 
-func _add_visual_box(box_size: Vector3, local_position: Vector3, color: Color) -> void:
+func _add_visual_box(box_size: Vector3, local_position: Vector3, color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
@@ -82,6 +105,99 @@ func _add_visual_box(box_size: Vector3, local_position: Vector3, color: Color) -
 	material.roughness = 0.38
 	mesh_instance.material_override = material
 	visual_root.add_child(mesh_instance)
+	return mesh_instance
+
+func _build_customisation_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "VehicleCustomisationLayer"
+	add_child(layer)
+	custom_panel = PanelContainer.new()
+	custom_panel.name = "VehicleCustomisationPanel"
+	custom_panel.anchor_left = 0.5
+	custom_panel.anchor_right = 0.5
+	custom_panel.anchor_top = 0.5
+	custom_panel.anchor_bottom = 0.5
+	custom_panel.offset_left = -150
+	custom_panel.offset_right = 150
+	custom_panel.offset_top = -145
+	custom_panel.offset_bottom = 145
+	custom_panel.visible = false
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.035, 0.045, 0.96)
+	panel_style.border_color = Color(0.82, 0.62, 0.24, 1.0)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	custom_panel.add_theme_stylebox_override("panel", panel_style)
+	layer.add_child(custom_panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 8)
+	custom_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "GARAGE  /  CUSTOMISE"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", Color(0.96, 0.82, 0.48))
+	content.add_child(heading)
+	var paint_label := Label.new()
+	paint_label.text = "BODY PAINT"
+	content.add_child(paint_label)
+	var paints := [Color(0.72, 0.055, 0.035), Color(0.04, 0.22, 0.68), Color(0.82, 0.82, 0.78), Color(0.035, 0.04, 0.05), Color(0.08, 0.48, 0.25)]
+	var paint_row := HBoxContainer.new()
+	content.add_child(paint_row)
+	for paint in paints:
+		var swatch := Button.new()
+		swatch.text = "●"
+		swatch.custom_minimum_size = Vector2(48, 38)
+		swatch.add_theme_color_override("font_color", paint)
+		swatch.add_theme_font_size_override("font_size", 25)
+		swatch.pressed.connect(_set_vehicle_paint.bind(paint))
+		paint_row.add_child(swatch)
+	var rim_button := Button.new()
+	rim_button.text = "CHANGE RIM FINISH"
+	rim_button.pressed.connect(_cycle_rim_style)
+	content.add_child(rim_button)
+	var stance_label := Label.new()
+	stance_label.text = "RIDE HEIGHT / STANCE"
+	content.add_child(stance_label)
+	var stance := HSlider.new()
+	stance.min_value = -0.18
+	stance.max_value = 0.12
+	stance.step = 0.01
+	stance.value = 0.0
+	stance.value_changed.connect(_set_ride_height)
+	content.add_child(stance)
+	var close_button := Button.new()
+	close_button.text = "CLOSE GARAGE"
+	close_button.pressed.connect(_toggle_customisation)
+	content.add_child(close_button)
+
+func _toggle_customisation() -> void:
+	if custom_panel == null:
+		return
+	if not driving and global_position.distance_to(driver.global_position) > 4.0 if driver != null else not driving:
+		return
+	custom_panel.visible = not custom_panel.visible
+
+func _set_vehicle_paint(paint: Color) -> void:
+	for target in paint_targets:
+		var material := target.material_override as StandardMaterial3D
+		if material != null:
+			material.albedo_color = paint
+
+func _cycle_rim_style() -> void:
+	rim_style = (rim_style + 1) % 4
+	var finishes := [Color(0.68, 0.70, 0.73), Color(0.08, 0.085, 0.095), Color(0.78, 0.58, 0.22), Color(0.82, 0.82, 0.82)]
+	for target in rim_targets:
+		var material := target.material_override as StandardMaterial3D
+		if material != null:
+			material.albedo_color = finishes[rim_style]
+
+func _set_ride_height(value: float) -> void:
+	ride_height = value
+	for index in range(wheel_nodes.size()):
+		wheel_nodes[index].position.y = 0.42 + ride_height
+		if index < rim_targets.size():
+			rim_targets[index].position.y = 0.42 + ride_height
+	visual_root.position.y = ride_height
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -98,8 +214,11 @@ func _build_camera() -> void:
 	camera_pivot.rotation.x = _look_pitch
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
-		_toggle_vehicle()
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_E:
+			_toggle_vehicle()
+		elif event.keycode == KEY_C:
+			_toggle_customisation()
 	elif driving and event is InputEventScreenTouch:
 		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
 			_touch_look_index = event.index
@@ -178,7 +297,7 @@ func _physics_process(delta: float) -> void:
 	var target_pitch := clampf(-acceleration_change * 0.0018, -0.09, 0.09)
 	var target_roll := -_steering_input * speed_factor * 0.055
 	var suspension_bob := sin(Time.get_ticks_msec() * 0.012) * 0.018 * speed_factor
-	visual_root.position.y = lerpf(0.0, suspension_bob, 0.35)
+	visual_root.position.y = ride_height + lerpf(0.0, suspension_bob, 0.35)
 	visual_root.rotation.x = lerpf(visual_root.rotation.x, target_pitch, 5.0 * delta)
 	visual_root.rotation.z = lerpf(visual_root.rotation.z, target_roll, 4.0 * delta)
 
