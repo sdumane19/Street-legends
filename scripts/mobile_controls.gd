@@ -6,6 +6,7 @@ signal dealership_tapped
 signal character_tapped
 signal clothing_shop_tapped
 signal home_tapped
+signal workshop_tapped
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -127,6 +128,19 @@ func _build_touch_controls(root: Control) -> void:
 	home_button.add_theme_font_size_override("font_size", 13)
 	home_button.pressed.connect(func(): home_tapped.emit())
 	root.add_child(home_button)
+	var workshop_button := Button.new()
+	workshop_button.text = "PERFORMANCE WORKSHOP"
+	workshop_button.anchor_left = 0.5
+	workshop_button.anchor_right = 0.5
+	workshop_button.anchor_top = 1.0
+	workshop_button.anchor_bottom = 1.0
+	workshop_button.offset_left = -92
+	workshop_button.offset_right = 92
+	workshop_button.offset_top = -412
+	workshop_button.offset_bottom = -356
+	workshop_button.add_theme_font_size_override("font_size", 12)
+	workshop_button.pressed.connect(func(): workshop_tapped.emit())
+	root.add_child(workshop_button)
 	var character_button := Button.new()
 	character_button.text = "CHARACTER"
 	character_button.anchor_left = 0.5
