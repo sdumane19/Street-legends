@@ -7,6 +7,7 @@ signal character_tapped
 signal clothing_shop_tapped
 signal home_tapped
 signal workshop_tapped
+signal repair_tapped
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -128,6 +129,19 @@ func _build_touch_controls(root: Control) -> void:
 	home_button.add_theme_font_size_override("font_size", 13)
 	home_button.pressed.connect(func(): home_tapped.emit())
 	root.add_child(home_button)
+	var repair_button := Button.new()
+	repair_button.text = "AUTO REPAIR"
+	repair_button.anchor_left = 0.5
+	repair_button.anchor_right = 0.5
+	repair_button.anchor_top = 1.0
+	repair_button.anchor_bottom = 1.0
+	repair_button.offset_left = -92
+	repair_button.offset_right = 92
+	repair_button.offset_top = -478
+	repair_button.offset_bottom = -422
+	repair_button.add_theme_font_size_override("font_size", 12)
+	repair_button.pressed.connect(func(): repair_tapped.emit())
+	root.add_child(repair_button)
 	var workshop_button := Button.new()
 	workshop_button.text = "PERFORMANCE WORKSHOP"
 	workshop_button.anchor_left = 0.5
