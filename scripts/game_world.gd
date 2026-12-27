@@ -346,55 +346,8 @@ func _spawn_fuel_station() -> void:
 func _spawn_hospital() -> void:
 	var hospital := Node3D.new()
 	hospital.name = "CityHospital"
+	hospital.set_script(preload("res://scripts/hospital_services.gd"))
 	add_child(hospital)
-	var shell := MeshInstance3D.new()
-	var shell_mesh := BoxMesh.new()
-	shell_mesh.size = Vector3(19.0,9.0,15.0)
-	shell.mesh = shell_mesh
-	shell.position = Vector3(63.0,4.5,25.0)
-	shell.material_override = _material(Color(0.78,0.82,0.83))
-	hospital.add_child(shell)
-	var entrance := MeshInstance3D.new()
-	var entrance_mesh := BoxMesh.new()
-	entrance_mesh.size = Vector3(5.0,4.2,0.25)
-	entrance.mesh = entrance_mesh
-	entrance.position = Vector3(63.0,2.1,17.35)
-	entrance.material_override = _material(Color(0.12,0.22,0.28))
-	hospital.add_child(entrance)
-	var cross_h := MeshInstance3D.new()
-	var cross_h_mesh := BoxMesh.new()
-	cross_h_mesh.size = Vector3(2.8,0.65,0.22)
-	cross_h.mesh = cross_h_mesh
-	cross_h.position = Vector3(63.0,6.3,17.32)
-	cross_h.material_override = _material(Color(0.82,0.08,0.08))
-	hospital.add_child(cross_h)
-	var cross_v := MeshInstance3D.new()
-	var cross_v_mesh := BoxMesh.new()
-	cross_v_mesh.size = Vector3(0.65,2.8,0.22)
-	cross_v.mesh = cross_v_mesh
-	cross_v.position = Vector3(63.0,6.3,17.30)
-	cross_v.material_override = _material(Color(0.82,0.08,0.08))
-	hospital.add_child(cross_v)
-	var sign := Label3D.new()
-	sign.text = "CITY HOSPITAL\nEMERGENCY SERVICES"
-	sign.position = Vector3(63.0,9.5,17.0)
-	sign.font_size = 30
-	sign.pixel_size = 0.009
-	sign.modulate = Color(0.95,0.98,1.0)
-	hospital.add_child(sign)
-	for i in range(3):
-		var window := MeshInstance3D.new()
-		var pane := BoxMesh.new()
-		pane.size = Vector3(2.1,1.5,0.12)
-		window.mesh = pane
-		window.position = Vector3(57.0 + float(i) * 6.0,4.4,17.28)
-		window.material_override = _material(Color(0.24,0.55,0.68))
-		hospital.add_child(window)
-	var ambulance := Node3D.new()
-	ambulance.name = "CityAmbulance"
-	ambulance.set_script(AMBULANCE_SCRIPT)
-	add_child(ambulance)
-	ambulance.call("setup",Vector3(51.5,0.15,-68.0),Vector3(51.5,0.15,68.0),Color(0.91,0.92,0.90),8.0)
 
 
 func _spawn_airport() -> void:
