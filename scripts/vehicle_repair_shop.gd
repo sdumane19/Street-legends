@@ -14,6 +14,9 @@ func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
 	_car = get_node_or_null("../StarterCar")
 	_jobs = get_node_or_null("../CityJobs")
+	var controls := get_tree().get_first_node_in_group("mobile_controls")
+	if controls != null and controls.has_signal("repair_tapped"):
+		controls.repair_tapped.connect(_toggle_panel)
 	_build_sign()
 	_build_ui()
 
