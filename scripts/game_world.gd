@@ -20,6 +20,10 @@ const POLICE_PATROL_SCRIPT = preload("res://scripts/police_patrol_car.gd")
 const AMBULANCE_SCRIPT = preload("res://scripts/ambulance_car.gd")
 const AIRPORT_TRAVEL_SCRIPT = preload("res://scripts/airport_travel.gd")
 const PUBLIC_SAFETY_SCRIPT = preload("res://scripts/public_safety_station.gd")
+const SHOPPING_MALL_SCRIPT = preload("res://scripts/shopping_mall.gd")
+const JUSTICE_CENTRE_SCRIPT = preload("res://scripts/justice_centre.gd")
+const METRO_PATROL_SCRIPT = preload("res://scripts/metro_patrol_car.gd")
+const MOSHATE_SECURITY_SCRIPT = preload("res://scripts/moshate_security_car.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -48,6 +52,9 @@ func _ready() -> void:
 	_spawn_hospital()
 	_spawn_airport()
 	_spawn_public_safety_station()
+	_spawn_shopping_mall()
+	_spawn_justice_centre()
+	_spawn_city_patrols()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -148,6 +155,11 @@ func _build_outer_district() -> void:
 		_add_building_windows(outer_lots[i], height, 17.0, 17.0)
 		_add_box(Vector3(7.0, 0.12, 0.12), outer_lots[i] + Vector3(0, height * 0.72, -8.56), Color(0.88, 0.72, 0.42), false)
 	_add_park_area()
+	# New civic district pads and connecting roads extend the playable neighbourhood.
+	_add_box(Vector3(44,0.5,36), Vector3(-91,-0.3,-24), Color(0.24,0.26,0.28), true)
+	_add_box(Vector3(34,0.5,28), Vector3(91,-0.3,-24), Color(0.24,0.26,0.28), true)
+	_add_box(Vector3(11,0.10,55), Vector3(-91,0.015,21), Color(0.075,0.08,0.09), false)
+	_add_box(Vector3(11,0.10,55), Vector3(91,0.015,21), Color(0.075,0.08,0.09), false)
 
 func _add_building_windows(center: Vector3, building_height: float, building_width: float, building_depth: float) -> void:
 	var floors := maxi(2, int(building_height / 3.2))
@@ -362,3 +374,40 @@ func _spawn_public_safety_station() -> void:
 	station.name = "PublicSafetyStation"
 	station.set_script(PUBLIC_SAFETY_SCRIPT)
 	add_child(station)
+
+
+func _spawn_shopping_mall() -> void:
+	var mall := Node3D.new()
+	mall.name = "GrandCityMall"
+	mall.set_script(SHOPPING_MALL_SCRIPT)
+	add_child(mall)
+
+
+func _spawn_justice_centre() -> void:
+	var justice := Node3D.new()
+	justice.name = "CityJusticeCentre"
+	justice.set_script(JUSTICE_CENTRE_SCRIPT)
+	add_child(justice)
+
+
+func _spawn_city_patrols() -> void:
+	var metro_routes := [
+		[Vector3(-91.0,0.15,46.0),Vector3(-91.0,0.15,-4.0)],
+		[Vector3(91.0,0.15,-4.0),Vector3(91.0,0.15,46.0)]
+	]
+	for i in range(metro_routes.size()):
+		var metro := Node3D.new()
+		metro.name = "MetroPolice_%02d" % (i+1)
+		metro.set_script(METRO_PATROL_SCRIPT)
+		add_child(metro)
+		metro.call("setup",metro_routes[i][0],metro_routes[i][1],Color(0.06,0.10,0.16),7.5)
+	var security_routes := [
+		[Vector3(-91.0,0.15,48.0),Vector3(-91.0,0.15,-6.0)],
+		[Vector3(91.0,0.15,-6.0),Vector3(91.0,0.15,48.0)]
+	]
+	for i in range(security_routes.size()):
+		var security := Node3D.new()
+		security.name = "MoshateSecurity_%02d" % (i+1)
+		security.set_script(MOSHATE_SECURITY_SCRIPT)
+		add_child(security)
+		security.call("setup",security_routes[i][0],security_routes[i][1],Color(0.12,0.14,0.16),6.5)
