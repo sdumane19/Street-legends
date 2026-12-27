@@ -6,6 +6,7 @@ const MOBILE_CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_car.gd")
 const LOAD_SHEDDING_SCRIPT = preload("res://scripts/load_shedding_manager.gd")
+const CITY_JOBS_SCRIPT = preload("res://scripts/city_jobs.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -21,6 +22,7 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_pedestrians()
 	_spawn_traffic()
+	_spawn_city_jobs()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -199,3 +201,9 @@ func _spawn_traffic() -> void:
 		traffic_car.set_script(TRAFFIC_SCRIPT)
 		add_child(traffic_car)
 		traffic_car.call("setup", traffic_routes[i][0], traffic_routes[i][1], traffic_routes[i][2], traffic_routes[i][3])
+
+func _spawn_city_jobs() -> void:
+	var jobs := Node3D.new()
+	jobs.name = "CityJobs"
+	jobs.set_script(CITY_JOBS_SCRIPT)
+	add_child(jobs)
