@@ -185,4 +185,4 @@ func _physics_process(delta: float) -> void:
 	for wheel in wheel_nodes:
 		wheel.rotate_x(-speed * delta / 0.39)
 	for wheel in front_wheels:
-		wheel.rotation.y = lerpf_angle(wheel.rotation.y, -_steering_input * 0.42, 8.0 * delta)
+		wheel.rotation.y = lerp_angle(wheel.rotation.y, -_steering_input * 0.42, 8.0 * delta)
