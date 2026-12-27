@@ -165,11 +165,11 @@ func _apply_selected_vehicle() -> void:
 func _refresh_status() -> void:
 	if _status == null:
 		return
-	var names: Array[String] = []
+	var owned_text := ""
 	for vehicle in VEHICLES:
 		if _owned.has(str(vehicle["id"])):
-			names.append(str(vehicle["name"]))
-	_status.text = "Selected: " + _selected_name() + "\nOwned: " + ", ".join(names) + "\nTap an owned vehicle to select it; buy locked vehicles."
+			owned_text += (", " if owned_text != "" else "") + str(vehicle["name"])
+	_status.text = "Selected: " + _selected_name() + "\nOwned: " + owned_text + "\nTap an owned vehicle to select it; buy locked vehicles."
 
 func _selected_name() -> String:
 	for vehicle in VEHICLES:
