@@ -27,6 +27,7 @@ func _ready() -> void:
 	_build_terminal()
 	_build_terminal_interior()
 	_build_aircraft_and_apron()
+	_build_airport_ground_service()
 	_spawn_passengers()
 	_load_passport()
 	_build_ui()
@@ -386,3 +387,85 @@ func _build_aircraft(origin: Vector3) -> void:
 	plane_label.pixel_size = 0.008
 	plane_label.modulate = Color(0.16,0.35,0.58)
 	plane.add_child(plane_label)
+
+
+func _build_airport_ground_service() -> void:
+	# Boarding bridge connects the terminal side to the parked aircraft stand.
+	_add_box(Vector3(3.2,0.22,8.0),Vector3(8.0,3.0,79.0),Color(0.68,0.73,0.76),false)
+	_add_box(Vector3(3.5,2.8,0.22),Vector3(8.0,4.4,75.0),Color(0.16,0.30,0.39),false)
+	_add_box(Vector3(3.7,0.18,1.0),Vector3(8.0,1.55,75.0),Color(0.20,0.23,0.26),false)
+	# Service vehicles are scenery props, parked clear of the aircraft wings.
+	_build_ground_vehicle(Vector3(2.0,0.0,86.0),Color(0.90,0.91,0.88),"GROUND CREW")
+	_build_ground_vehicle(Vector3(31.0,0.0,98.0),Color(0.92,0.68,0.16),"BAGGAGE")
+	_build_luggage_cart(Vector3(29.0,0.0,86.0))
+	_build_luggage_cart(Vector3(30.8,0.0,86.0))
+
+func _build_ground_vehicle(origin: Vector3, paint: Color, label_text: String) -> void:
+	var vehicle := Node3D.new()
+	vehicle.position = origin
+	vehicle.name = label_text.replace(" ","_")
+	add_child(vehicle)
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(2.2,0.85,3.6)
+	body.mesh = body_mesh
+	body.position = Vector3(0,0.85,0)
+	body.material_override = _mat(paint)
+	vehicle.add_child(body)
+	var cabin := MeshInstance3D.new()
+	var cabin_mesh := BoxMesh.new()
+	cabin_mesh.size = Vector3(1.8,0.75,1.65)
+	cabin.mesh = cabin_mesh
+	cabin.position = Vector3(0,1.58,-0.2)
+	cabin.material_override = _mat(Color(0.16,0.30,0.38))
+	vehicle.add_child(cabin)
+	for side in [-1.0,1.0]:
+		for axle in [-1.0,1.0]:
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.34
+			wheel_mesh.bottom_radius = 0.34
+			wheel_mesh.height = 0.18
+			wheel.mesh = wheel_mesh
+			wheel.rotation_degrees.z = 90
+			wheel.position = Vector3(side*1.08,0.38,axle*1.15)
+			wheel.material_override = _mat(Color(0.06,0.07,0.08))
+			vehicle.add_child(wheel)
+	var tag := Label3D.new()
+	tag.text = label_text
+	tag.position = Vector3(0,2.35,0)
+	tag.font_size = 15
+	tag.pixel_size = 0.009
+	tag.modulate = Color(1.0,0.88,0.55)
+	vehicle.add_child(tag)
+
+func _build_luggage_cart(origin: Vector3) -> void:
+	var cart := Node3D.new()
+	cart.position = origin
+	cart.name = "AirportLuggageCart"
+	add_child(cart)
+	_add_cart_part(cart,Vector3(1.45,0.14,1.0),Vector3(0,0.72,0),Color(0.72,0.75,0.77))
+	_add_cart_part(cart,Vector3(1.35,0.75,0.12),Vector3(0,1.12,-0.44),Color(0.18,0.24,0.30))
+	_add_cart_part(cart,Vector3(0.10,0.8,0.12),Vector3(-0.62,1.12,0),Color(0.18,0.24,0.30))
+	_add_cart_part(cart,Vector3(0.10,0.8,0.12),Vector3(0.62,1.12,0),Color(0.18,0.24,0.30))
+	for side in [-1.0,1.0]:
+		var wheel := MeshInstance3D.new()
+		var wheel_mesh := CylinderMesh.new()
+		wheel_mesh.top_radius = 0.22
+		wheel_mesh.bottom_radius = 0.22
+		wheel_mesh.height = 0.12
+		wheel.mesh = wheel_mesh
+		wheel.rotation_degrees.z = 90
+		wheel.position = Vector3(side*0.55,0.25,0.28)
+		wheel.material_override = _mat(Color(0.07,0.08,0.09))
+		cart.add_child(wheel)
+	_add_cart_part(cart,Vector3(0.62,0.48,0.58),Vector3(0,1.18,0.02),Color(0.54,0.20,0.12))
+
+func _add_cart_part(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> void:
+	var part := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	part.mesh = mesh
+	part.position = pos
+	part.material_override = _mat(color)
+	parent.add_child(part)
