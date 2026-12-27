@@ -15,6 +15,8 @@ var _touch_look_index: int = -1
 var _head_visual: MeshInstance3D
 var _hair_visual: MeshInstance3D
 var _accessory_visual: MeshInstance3D
+var _animated_limbs: Array[Node3D] = []
+var _walk_phase := 0.0
 var _left_arm_pivot: Node3D
 var _right_arm_pivot: Node3D
 var _left_leg_pivot: Node3D
@@ -23,6 +25,7 @@ var _clothing_visuals: Array[MeshInstance3D] = []
 var _animation_clock: float = 0.0
 
 func _ready() -> void:
+	add_to_group("player")
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
 	_build_body()
 	_build_camera()
@@ -30,96 +33,99 @@ func _ready() -> void:
 func _build_body() -> void:
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.38
+	capsule.radius = 0.34
 	capsule.height = 1.8
 	collision.shape = capsule
 	collision.position.y = 0.9
 	add_child(collision)
-	var visual := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.32
-	mesh.height = 1.05
-	visual.name = "CharacterVisual"
-	visual.mesh = mesh
-	visual.position.y = 1.12
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.12, 0.28, 0.62)
-	material.roughness = 0.82
-	visual.material_override = material
-	add_child(visual)
-	_clothing_visuals.append(visual)
-	_left_arm_pivot = _make_limb("LeftArm", Vector3(-0.43, 1.48, 0), Color(0.12, 0.28, 0.62), 0.72, 0.13)
-	_right_arm_pivot = _make_limb("RightArm", Vector3(0.43, 1.48, 0), Color(0.12, 0.28, 0.62), 0.72, 0.13)
-	_left_leg_pivot = _make_limb("LeftLeg", Vector3(-0.19, 0.72, 0), Color(0.045, 0.05, 0.065), 0.78, 0.15)
-	_right_leg_pivot = _make_limb("RightLeg", Vector3(0.19, 0.72, 0), Color(0.045, 0.05, 0.065), 0.78, 0.15)
+	var outfit := StandardMaterial3D.new()
+	outfit.albedo_color = Color(0.055, 0.065, 0.085)
+	outfit.roughness = 0.86
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.43, 0.25, 0.17)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.02, 0.018, 0.016)
+	var shoe_material := StandardMaterial3D.new()
+	shoe_material.albedo_color = Color(0.92, 0.92, 0.88)
+	var torso := MeshInstance3D.new()
+	torso.name = "CharacterVisual"
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.29
+	torso_mesh.height = 0.82
+	torso.mesh = torso_mesh
+	torso.position.y = 1.14
+	torso.material_override = outfit
+	add_child(torso)
 	var head := MeshInstance3D.new()
 	head.name = "CharacterHead"
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.27
-	head_mesh.height = 0.54
+	head_mesh.radius = 0.235
+	head_mesh.height = 0.47
 	head.mesh = head_mesh
-	head.position = Vector3(0, 1.66, 0)
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.43, 0.25, 0.17)
+	head.position = Vector3(0, 1.68, 0)
 	head.material_override = skin
 	add_child(head)
 	_head_visual = head
 	var hair := MeshInstance3D.new()
 	hair.name = "CharacterHair"
 	var hair_mesh := SphereMesh.new()
-	hair_mesh.radius = 0.275
-	hair_mesh.height = 0.25
+	hair_mesh.radius = 0.24
+	hair_mesh.height = 0.17
 	hair.mesh = hair_mesh
 	hair.position = Vector3(0, 1.88, 0)
-	var hair_material := StandardMaterial3D.new()
-	hair_material.albedo_color = Color(0.025, 0.022, 0.02)
-	hair.material_override = hair_material
+	hair.material_override = dark
 	add_child(hair)
 	_hair_visual = hair
 	var accessory := MeshInstance3D.new()
 	accessory.name = "CharacterAccessory"
 	var accessory_mesh := BoxMesh.new()
-	accessory_mesh.size = Vector3(0.42, 0.07, 0.12)
+	accessory_mesh.size = Vector3(0.40, 0.065, 0.11)
 	accessory.mesh = accessory_mesh
-	accessory.position = Vector3(0, 1.72, -0.23)
-	var accessory_material := StandardMaterial3D.new()
-	accessory_material.albedo_color = Color(0.015, 0.018, 0.022)
-	accessory.material_override = accessory_material
+	accessory.position = Vector3(0, 1.70, -0.205)
+	accessory.material_override = dark
 	add_child(accessory)
 	_accessory_visual = accessory
 	_accessory_visual.visible = false
-
-func _make_limb(limb_name: String, limb_position: Vector3, color: Color, limb_height: float, limb_radius: float) -> Node3D:
-	var pivot := Node3D.new()
-	pivot.name = limb_name + "Pivot"
-	pivot.position = limb_position
-	add_child(pivot)
-	var limb := MeshInstance3D.new()
-	limb.name = limb_name
-	var capsule := CapsuleMesh.new()
-	capsule.radius = limb_radius
-	capsule.height = limb_height
-	limb.mesh = capsule
-	limb.position.y = -limb_height * 0.38
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.86
-	limb.material_override = material
-	pivot.add_child(limb)
-	if limb_name.ends_with("Arm"):
-		_clothing_visuals.append(limb)
-	else:
+	for side in [-1.0, 1.0]:
+		var arm := Node3D.new()
+		arm.position = Vector3(side * 0.32, 1.42, 0)
+		add_child(arm)
+		var upper_arm := CapsuleMesh.new()
+		upper_arm.radius = 0.085
+		upper_arm.height = 0.48
+		var arm_mesh := MeshInstance3D.new()
+		arm_mesh.mesh = upper_arm
+		arm_mesh.position.y = -0.23
+		arm_mesh.material_override = outfit
+		arm.add_child(arm_mesh)
+		_animated_limbs.append(arm)
+		var hand := MeshInstance3D.new()
+		var hand_mesh := SphereMesh.new()
+		hand_mesh.radius = 0.08
+		hand_mesh.height = 0.16
+		hand.mesh = hand_mesh
+		hand.position = Vector3(side * 0.32, 1.12, 0)
+		hand.material_override = skin
+		add_child(hand)
+		var leg := Node3D.new()
+		leg.position = Vector3(side * 0.14, 0.78, 0)
+		add_child(leg)
+		var lower := CapsuleMesh.new()
+		lower.radius = 0.105
+		lower.height = 0.68
+		var leg_mesh := MeshInstance3D.new()
+		leg_mesh.mesh = lower
+		leg_mesh.position.y = -0.32
+		leg_mesh.material_override = outfit
+		leg.add_child(leg_mesh)
 		var shoe := MeshInstance3D.new()
-		shoe.name = limb_name + "Shoe"
 		var shoe_mesh := BoxMesh.new()
-		shoe_mesh.size = Vector3(0.30, 0.14, 0.42)
+		shoe_mesh.size = Vector3(0.20, 0.11, 0.32)
 		shoe.mesh = shoe_mesh
-		shoe.position = Vector3(0, -limb_height * 0.78, -0.08)
-		var shoe_material := StandardMaterial3D.new()
-		shoe_material.albedo_color = Color(0.025, 0.028, 0.035)
+		shoe.position = Vector3(0, -0.68, -0.07)
 		shoe.material_override = shoe_material
-		pivot.add_child(shoe)
-	return pivot
+		leg.add_child(shoe)
+		_animated_limbs.append(leg)
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -198,6 +204,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	_walk_phase += delta * (9.0 if sprinting else 6.0)
+	for i in range(_animated_limbs.size()):
+		var swing := sin(_walk_phase + (PI if i % 2 == 0 else 0.0)) * 0.42 if horizontal_speed > 0.25 else 0.0
+		_animated_limbs[i].rotation.x = swing
 
 func set_character_appearance(outfit_color: Color, skin_color: Color, hair_style: int, accessory_style: int) -> void:
 	var body := get_node_or_null("CharacterVisual") as MeshInstance3D
