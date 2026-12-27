@@ -1,0 +1,36 @@
+# CROSSROADS: CITY LEGENDS
+
+An original open-world driving and city-life game built with **Godot 4**. This repository is separate from GLOBAL SOCCER LEAGUE 27.
+
+## Current foundation
+- Godot 4 project configured for the mobile-friendly Compatibility renderer.
+- Procedurally assembled starter city block with roads, sidewalks, buildings, lighting and sky.
+- Third-person player controller with walking, sprinting, gravity and mouse camera control.
+
+## Run it
+1. Install Godot 4.3 or newer.
+2. Clone this repository.
+3. In Godot, choose Import and select this folder's project.godot.
+4. Press F5 to run the main scene.
+
+## Desktop controls
+- WASD / Arrow keys: Move
+- Shift: Sprint
+- Hold right mouse button: Capture mouse and look around
+- Escape: Release mouse
+
+## Roadmap
+1. Improve character animation, camera feel and touch controls.
+2. Add a drivable test vehicle and responsive vehicle camera.
+3. Add traffic, pedestrians and a larger connected district.
+4. Add fictional story missions, jobs and city activities.
+5. Add vehicle customization, garages, properties and travel systems.
+6. Explore multiplayer only after the single-player foundation is stable.
+
+## Design principles
+- Original world, characters, missions and branding.
+- No advertisements.
+- Build a compact, playable foundation first; expand in tested milestones.
+- Fictional missions are for entertainment and do not provide real-world criminal instructions.
+
+A polished, enormous open world with the scale and fidelity of a major AAA release takes a large team and years of production. This project will grow through smaller playable milestones, with performance considered for Android and iPhone from the beginning.
