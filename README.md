@@ -9,6 +9,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 - Third-person player controller with walking, sprinting, gravity and camera look.
 - Drivable starter car with acceleration, reverse, braking, steering, wheel animation and chase camera.
 - Starter vehicle garage with selectable paint colours, rim finishes and adjustable ride height / stance.
+- Refined starter hatchback exterior with mirrors, side trim, bumpers, rear spoiler and animated five-spoke alloy wheels.
 - Android touch HUD with movement, look, sprint/brake and enter/exit controls.
 - Fictional district load-shedding events that switch streetlights off and on, then restore power.
 - Three playable city jobs: courier run, taxi trip and park crew.
