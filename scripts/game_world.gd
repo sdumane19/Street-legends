@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player_controller.gd")
 const CAR_SCRIPT = preload("res://scripts/car_controller.gd")
 const MOBILE_CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
+const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -11,6 +12,7 @@ func _ready() -> void:
 	controls.set_script(MOBILE_CONTROLS_SCRIPT)
 	add_child(controls)
 	_spawn_player()
+	_spawn_pedestrians()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -102,3 +104,20 @@ func _spawn_player() -> void:
 	car.position = Vector3(0, 0.65, -5.5)
 	car.set("driver", player)
 	add_child(car)
+
+func _spawn_pedestrians() -> void:
+	# Keep pedestrians on the sidewalks, away from the central road lanes.
+	var routes := [
+		[Vector3(-13.4, 0.15, -7.0), Vector3(-13.4, 0.15, 7.0)],
+		[Vector3(13.4, 0.15, 7.0), Vector3(13.4, 0.15, -7.0)],
+		[Vector3(-7.0, 0.15, -13.4), Vector3(7.0, 0.15, -13.4)],
+		[Vector3(7.0, 0.15, 13.4), Vector3(-7.0, 0.15, 13.4)],
+		[Vector3(-24.0, 0.15, -19.0), Vector3(-24.0, 0.15, -27.0)],
+		[Vector3(24.0, 0.15, 19.0), Vector3(24.0, 0.15, 27.0)]
+	]
+	for i in range(routes.size()):
+		var pedestrian := Node3D.new()
+		pedestrian.name = "Pedestrian_%02d" % (i + 1)
+		pedestrian.set_script(PEDESTRIAN_SCRIPT)
+		add_child(pedestrian)
+		pedestrian.call("setup", routes[i][0], routes[i][1], 0.9 + float(i % 3) * 0.18)
