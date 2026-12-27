@@ -115,3 +115,9 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Two fictional police patrol cars circulate along the outer district roads as ambient traffic.
 - Patrol vehicles have alternating roof lights and obey the traffic signal system through the shared traffic-car controller.
 - This is ambient city-life activity; there is no player pursuit or real-world evasion mechanic.
+
+
+### Hospital and emergency services
+- A City Hospital landmark has been added to the outer district, with a marked entrance, medical cross and front windows.
+- An ambient ambulance drives along an outer district road with alternating emergency lightbar effects.
+- Emergency services are currently city-life scenery and traffic; interactive treatment and rescue missions are planned for a later milestone.
