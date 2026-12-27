@@ -7,7 +7,7 @@ An original open-world driving and city-life game built with **Godot 4**. This r
 - Procedurally assembled starter city block with roads, sidewalks, buildings, lighting and sky.
 - Third-person player controller with walking, sprinting, gravity and mouse camera control.
 - First drivable red starter car with acceleration, reverse, braking, steering, wheel spin and a chase camera.
-- Press **E** near the car to enter or exit; use **WASD / Arrow keys** to drive.
+- Press **E** near the car to enter or exit; use **WASD / Arrow keys** to drive.\n- Android touch HUD: left-side directional pad, swipe the right side to look around, and use the SPRINT / BRAKE and ENTER / EXIT buttons.
 
 ## Run it
 1. Install Godot 4.3 or newer.
@@ -17,7 +17,7 @@ An original open-world driving and city-life game built with **Godot 4**. This r
 
 ## Desktop controls
 - WASD / Arrow keys: Move
-- Shift: Sprint
+- Shift: Sprint\n- Android: touch controls appear automatically on screen
 - Hold right mouse button: Capture mouse and look around
 - Escape: Release mouse
 
