@@ -135,4 +135,6 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 ### Airport terminal interior
 - Added a check-in hall with three counters and screens, a seating area, departure information board and three gate markers.
 - Four passenger NPCs now move around the terminal as ambient airport activity.
+- A marked two-stand apron and a parked original passenger-aircraft model add airport scale.
+- Flight booking now uses a short boarding countdown before moving the player to the selected fictional destination.
 - Airport passengers reuse the game's procedural pedestrian character system and remain fictional background characters.
