@@ -7,6 +7,7 @@ An original open-world driving and city-life game built with **Godot 4**. This r
 - Procedurally assembled starter city block with roads, sidewalks, buildings, lighting and sky.
 - Third-person player controller with walking, sprinting, gravity and mouse camera control.
 - First drivable red starter car with acceleration, reverse, braking, steering, wheel spin and a chase camera.
+- Visual suspension effects: chassis pitch under acceleration/braking, gentle cornering lean and front-wheel steering animation.
 - Press **E** near the car to enter or exit; use **WASD / Arrow keys** to drive.\n- Android touch HUD: left-side directional pad, swipe the right side to look around, and use the SPRINT / BRAKE and ENTER / EXIT buttons.
 
 ## Run it
@@ -22,7 +23,7 @@ An original open-world driving and city-life game built with **Godot 4**. This r
 - Escape: Release mouse
 
 ## Roadmap
-1. Improve vehicle handling, suspension feel, character animation and touch controls.
+1. Test and tune vehicle handling, then add proper wheel-collider suspension and character animation.
 2. Add traffic, pedestrians and a larger connected district.
 3. Add fictional story missions, jobs and city activities.
 4. Add vehicle customization, garages, properties and travel systems.
