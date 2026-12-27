@@ -11,6 +11,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 - Starter vehicle garage with selectable paint colours, rim finishes and adjustable ride height / stance.
 - Downtown Motors showroom with three fictional vehicle performance profiles, cash purchases, owned-vehicle selection and saved dealership inventory.
 - Character creator with selectable outfit colours, skin-tone presets, three hairstyle looks and accessories; appearance is saved locally.
+- Threads clothing store with five outfit collections, earned-cash purchases, wardrobe ownership and saved outfit selection.
 - Articulated player placeholder with separate arms and legs, shoes, and a lightweight procedural idle/walk cycle.
 - Refined starter hatchback exterior with mirrors, side trim, bumpers, rear spoiler and animated five-spoke alloy wheels.
 - Android touch HUD with movement, look, sprint/brake and enter/exit controls.
@@ -28,6 +29,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 - WASD / Arrow keys: Move and drive
 - C: Open or close vehicle customisation while near the car or driving
 - P: Open or close character creation
+- F near Threads clothing store or Android CLOTHING SHOP button: Browse and purchase outfits
 - Android: tap CHARACTER to edit your look
 - E near Downtown Motors or the Android DEALERSHIP button: Open the showroom
 - Buy vehicles with cash earned from city jobs; purchased vehicles remain owned after restarting
