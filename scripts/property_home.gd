@@ -4,6 +4,9 @@ const HOME_POSITION := Vector3(-68.0, 0.0, -20.0)
 const DOOR_POSITION := Vector3(-68.0, 0.0, -25.5)
 const PURCHASE_PRICE := 2500
 const RENT_PRICE := 150
+const INTERIOR_POSITION := Vector3(-68.0, 0.0, 45.0)
+var _inside := false
+var _entry_position := Vector3.ZERO
 var _player: Node3D
 var _jobs: Node
 var _controls: Node
@@ -22,6 +25,7 @@ func _ready() -> void:
 	_controls = get_tree().get_first_node_in_group("mobile_controls")
 	_load_home()
 	_build_home()
+	_build_interior()
 	_build_ui()
 	if _controls != null and _controls.has_signal("home_tapped"):
 		_controls.home_tapped.connect(_toggle_panel)
@@ -123,6 +127,10 @@ func _build_ui() -> void:
 	rent.text = "RENT FOR A NIGHT  •  $150"
 	rent.pressed.connect(_rent_home)
 	stack.add_child(rent)
+	var enter := Button.new()
+	enter.text = "ENTER / EXIT HOUSE"
+	enter.pressed.connect(_toggle_interior)
+	stack.add_child(enter)
 	var sleep := Button.new()
 	sleep.text = "SLEEP  •  SAVE PROGRESS"
 	sleep.pressed.connect(_sleep_and_save)
@@ -133,7 +141,75 @@ func _build_ui() -> void:
 	stack.add_child(close)
 	_refresh()
 
+
+func _toggle_interior() -> void:
+	if _player == null:
+		_status.text = "Player unavailable."
+		return
+	if not _inside:
+		if not _owned and not _rented:
+			_status.text = "Buy this home or rent a night before entering."
+			return
+		_entry_position = _player.global_position
+		_player.global_position = INTERIOR_POSITION + Vector3(0, 1.0, 2.2)
+		_inside = true
+		_panel.visible = false
+	else:
+		_player.global_position = _entry_position
+		_inside = false
+		_panel.visible = true
+	_refresh()
+
+func _build_interior() -> void:
+	var room := Node3D.new()
+	room.position = INTERIOR_POSITION
+	add_child(room)
+	var floor := MeshInstance3D.new()
+	var floor_mesh := BoxMesh.new()
+	floor_mesh.size = Vector3(10.0, 0.25, 9.0)
+	floor.mesh = floor_mesh
+	floor.position = Vector3(0, 0, 0)
+	floor.material_override = _mat(Color(0.36, 0.29, 0.22))
+	room.add_child(floor)
+	for wall_data in [[Vector3(0, 1.8, -4.5), Vector3(10, 3.6, 0.2)], [Vector3(-5, 1.8, 0), Vector3(0.2, 3.6, 9)], [Vector3(5, 1.8, 0), Vector3(0.2, 3.6, 9)], [Vector3(0, 1.8, 4.5), Vector3(10, 3.6, 0.2)]]:
+		var wall := MeshInstance3D.new()
+		var wall_mesh := BoxMesh.new()
+		wall_mesh.size = wall_data[1]
+		wall.mesh = wall_mesh
+		wall.position = wall_data[0]
+		wall.material_override = _mat(Color(0.72, 0.69, 0.61))
+		room.add_child(wall)
+	_add_furniture(room, Vector3(-2.5, 0.65, -2.5), Vector3(3.2, 0.6, 1.8), Color(0.12, 0.10, 0.09))
+	_add_furniture(room, Vector3(2.6, 0.45, -2.6), Vector3(2.0, 0.9, 0.9), Color(0.16, 0.20, 0.22))
+	_add_furniture(room, Vector3(-3.4, 0.55, 2.4), Vector3(1.0, 1.0, 1.0), Color(0.28, 0.18, 0.10))
+	_add_furniture(room, Vector3(2.8, 0.45, 2.6), Vector3(2.3, 0.9, 0.8), Color(0.30, 0.19, 0.12))
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(0, 3.0, 0)
+	lamp.light_color = Color(1.0, 0.78, 0.52)
+	lamp.light_energy = 1.2
+	lamp.omni_range = 9.0
+	room.add_child(lamp)
+	var label := Label3D.new()
+	label.text = "SAFEHOUSE • HOME INTERIOR"
+	label.position = Vector3(0, 2.8, -4.2)
+	label.font_size = 26
+	label.pixel_size = 0.008
+	label.modulate = Color(1.0, 0.82, 0.42)
+	room.add_child(label)
+
+func _add_furniture(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
+	var item := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	item.mesh = mesh
+	item.position = pos
+	item.material_override = _mat(color)
+	parent.add_child(item)
+
 func _toggle_panel() -> void:
+	if _inside:
+		_toggle_interior()
+		return
 	if _panel == null or DOOR_POSITION.distance_to(_actor_position()) > 8.0:
 		return
 	_panel.visible = not _panel.visible
