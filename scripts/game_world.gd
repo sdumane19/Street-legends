@@ -10,6 +10,7 @@ const TRAFFIC_SIGNALS_SCRIPT = preload("res://scripts/traffic_signals.gd")
 const DAY_NIGHT_SCRIPT = preload("res://scripts/day_night_manager.gd")
 const CITY_JOBS_SCRIPT = preload("res://scripts/city_jobs.gd")
 const DEALERSHIP_SCRIPT = preload("res://scripts/vehicle_dealership.gd")
+const CHARACTER_CREATOR_SCRIPT = preload("res://scripts/character_creator.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_spawn_traffic()
 	_spawn_city_jobs()
 	_spawn_vehicle_dealership()
+	_spawn_character_creator()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -273,3 +275,9 @@ func _spawn_vehicle_dealership() -> void:
 	dealer.name = "VehicleDealership"
 	dealer.set_script(DEALERSHIP_SCRIPT)
 	add_child(dealer)
+
+func _spawn_character_creator() -> void:
+	var creator := Node3D.new()
+	creator.name = "CharacterCreator"
+	creator.set_script(CHARACTER_CREATOR_SCRIPT)
+	add_child(creator)
