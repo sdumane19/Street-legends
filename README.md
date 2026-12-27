@@ -130,3 +130,9 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Flights require an issued passport and enough in-game cash; travel saves wallet changes and relocates the player to the destination hub.
 - This is an in-game travel system with fictional destinations, not a real border or travel guide.
 - Android players can open the flight desk with the AIRPORT / FLIGHTS button when at the terminal; keyboard players use E nearby.
+
+
+### Airport terminal interior
+- Added a check-in hall with three counters and screens, a seating area, departure information board and three gate markers.
+- Four passenger NPCs now move around the terminal as ambient airport activity.
+- Airport passengers reuse the game's procedural pedestrian character system and remain fictional background characters.
