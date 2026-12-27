@@ -101,3 +101,11 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Reduced condition limits vehicle acceleration and top speed.
 - The Auto Care repair bay restores condition and base handling/performance for $450, using the city-job wallet.
 - Open with R on PC or the Android AUTO REPAIR button near the repair bay while in the vehicle.
+
+
+### Fuel stations and refuelling
+- A Fuel Stop is located in the district at the marked pump.
+- Driving consumes fuel; the vehicle starts with a full 100% tank.
+- When the tank reaches 0%, the engine no longer accelerates until fuel is added.
+- Add 25% fuel for $75 or fill the tank, paying $3 per percentage point needed.
+- Use F on PC or the Android FUEL STOP button near the pump while inside the car.
