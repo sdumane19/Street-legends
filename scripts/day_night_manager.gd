@@ -10,6 +10,7 @@ var _sky_material: ProceduralSkyMaterial
 var _clock_label: Label
 
 func _ready() -> void:
+	add_to_group("day_night_manager")
 	var sun_nodes := get_tree().get_nodes_in_group("day_night_sun")
 	if not sun_nodes.is_empty():
 		_sun = sun_nodes[0] as DirectionalLight3D
@@ -73,6 +74,7 @@ func _update_world(phase: float) -> void:
 	if _clock_label != null:
 		var total_minutes := int(fposmod(phase * 1440.0 + 360.0, 1440.0))
 		var hours := int(total_minutes / 60) % 24
+	set_meta("city_hour", hours)
 		var minutes := total_minutes % 60
 		var period := "NIGHT" if daylight < 0.18 else ("SUNRISE" if hours < 8 else ("SUNSET" if hours >= 17 else "DAY"))
 		_clock_label.text = "%02d:%02d  •  %s" % [hours, minutes, period]
