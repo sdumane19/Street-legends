@@ -1,6 +1,7 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player_controller.gd")
+const CAR_SCRIPT = preload("res://scripts/car_controller.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -73,5 +74,12 @@ func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(0, 1.2, 7)
+	player.position = Vector3(0, 1.2, -1.5)
 	add_child(player)
+
+	var car := CharacterBody3D.new()
+	car.name = "StarterCar"
+	car.set_script(CAR_SCRIPT)
+	car.position = Vector3(0, 0.65, -5.0)
+	car.set("driver", player)
+	add_child(car)
