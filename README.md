@@ -12,7 +12,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 - Downtown Motors showroom with three fictional vehicle performance profiles, cash purchases, owned-vehicle selection and saved dealership inventory.
 - Character creator with selectable outfit colours, skin-tone presets, three hairstyle looks and accessories; appearance is saved locally.
 - Threads clothing store with five outfit collections, earned-cash purchases, wardrobe ownership and saved outfit selection.
-- Safehouse property with a permanent purchase option, one-night room rental, sleep interaction and local progress save.
+- Safehouse property with a permanent purchase option, one-night room rental, enterable interior, bedroom/living-room furniture, warm lighting, sleep interaction and local progress save.
 - Articulated player placeholder with separate arms and legs, shoes, and a lightweight procedural idle/walk cycle.
 - Refined starter hatchback exterior with mirrors, side trim, bumpers, rear spoiler and animated five-spoke alloy wheels.
 - Android touch HUD with movement, look, sprint/brake and enter/exit controls.
