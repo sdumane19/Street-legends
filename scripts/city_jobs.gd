@@ -87,7 +87,7 @@ func _build_hud() -> void:
 	add_child(layer)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 94)
-	panel.custom_minimum_size = Vector2(300, 116)
+	panel.custom_minimum_size = Vector2(330, 154)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.025, 0.035, 0.045, 0.88)
 	style.border_color = Color(0.82, 0.62, 0.24, 0.95)
