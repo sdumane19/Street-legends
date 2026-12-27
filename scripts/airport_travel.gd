@@ -22,6 +22,8 @@ func _ready() -> void:
 		_player = get_node_or_null("../Player")
 	_car = get_node_or_null("../StarterCar")
 	_build_terminal()
+	_build_terminal_interior()
+	_spawn_passengers()
 	_load_passport()
 	_build_ui()
 	var controls := get_tree().get_first_node_in_group("mobile_controls")
@@ -214,3 +216,60 @@ func _save_passport() -> void:
 	var config := ConfigFile.new()
 	config.set_value("travel","passport_owned",_passport_owned)
 	config.save("user://outlaw_travel.cfg")
+
+
+func _build_terminal_interior() -> void:
+	# Glass frontage and visible check-in hall details.
+	_add_box(Vector3(17.5,4.8,0.16),Vector3(0,3.2,59.42),Color(0.28,0.48,0.57))
+	_add_box(Vector3(5.2,4.1,0.22),Vector3(0,2.75,59.28),Color(0.10,0.16,0.20))
+	_add_box(Vector3(4.2,0.16,0.28),Vector3(0,0.72,59.12),Color(0.72,0.76,0.78))
+	# Check-in counters with screens.
+	for i in range(3):
+		var x := -6.0 + float(i) * 6.0
+		_add_box(Vector3(3.8,1.05,1.1),Vector3(x,0.58,63.0),Color(0.22,0.27,0.31))
+		_add_box(Vector3(1.0,0.62,0.12),Vector3(x,1.42,62.48),Color(0.06,0.10,0.14))
+		var counter_label := Label3D.new()
+		counter_label.text = "CHECK-IN %02d" % (i + 1)
+		counter_label.position = Vector3(x,2.0,62.42)
+		counter_label.font_size = 20
+		counter_label.pixel_size = 0.008
+		counter_label.modulate = Color(0.95,0.84,0.52)
+		add_child(counter_label)
+	# Seating area.
+	for i in range(4):
+		var x := -7.5 + float(i) * 5.0
+		_add_box(Vector3(3.2,0.22,0.75),Vector3(x,0.62,67.2),Color(0.12,0.20,0.25))
+		_add_box(Vector3(0.18,0.65,0.75),Vector3(x-1.5,0.95,67.2),Color(0.12,0.20,0.25))
+		_add_box(Vector3(0.18,0.65,0.75),Vector3(x+1.5,0.95,67.2),Color(0.12,0.20,0.25))
+	# Departure information board and gate markers.
+	_add_box(Vector3(9.5,2.1,0.18),Vector3(0,5.35,72.1),Color(0.025,0.045,0.065))
+	var board := Label3D.new()
+	board.text = "DEPARTURES\nCAPE MERIDIAN   BOARDING\nSUNSET BAY       ON TIME\nHIGHVELD CITY    ON TIME"
+	board.position = Vector3(0,5.0,71.95)
+	board.font_size = 23
+	board.pixel_size = 0.008
+	board.modulate = Color(0.55,0.94,0.80)
+	add_child(board)
+	for i in range(3):
+		var gate := Label3D.new()
+		gate.text = "GATE %02d" % (i + 1)
+		gate.position = Vector3(-7.0 + float(i) * 7.0,2.3,74.0)
+		gate.font_size = 24
+		gate.pixel_size = 0.009
+		gate.modulate = Color(1.0,0.84,0.42)
+		add_child(gate)
+
+func _spawn_passengers() -> void:
+	var passenger_script = preload("res://scripts/pedestrian.gd")
+	var routes := [
+		[Vector3(-8.0,0.15,64.5),Vector3(-4.0,0.15,64.5)],
+		[Vector3(4.0,0.15,65.5),Vector3(8.0,0.15,65.5)],
+		[Vector3(-6.0,0.15,70.0),Vector3(-2.0,0.15,70.0)],
+		[Vector3(2.0,0.15,70.0),Vector3(6.0,0.15,70.0)]
+	]
+	for i in range(routes.size()):
+		var passenger := Node3D.new()
+		passenger.name = "AirportPassenger_%02d" % (i + 1)
+		passenger.set_script(passenger_script)
+		add_child(passenger)
+		passenger.call("setup",routes[i][0],routes[i][1],0.35 + float(i % 2) * 0.12)
