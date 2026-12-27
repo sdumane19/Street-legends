@@ -167,7 +167,7 @@ func _try_talk() -> void:
 	_dialogue.text = greeting
 	_dialogue.visible = true
 	_dialogue_time = 4.0
-	_relationship_label.text = "FRIENDSHIP  " + str(_friendship) + " / 100"
+	_relationship_label.text = "FRIENDSHIP  " + str(_friendship) + " / 100   •   CITY REP  " + str(_city_reputation) + " / 100"
 	_relationship_label.visible = true
 	_prompt.visible = false
 	var to_player := player.global_position - global_position
