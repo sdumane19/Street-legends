@@ -153,3 +153,10 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Two procedural staff NPCs provide ambient activity around the reception area.
 - Players can open the public desk nearby with E or the mobile INTERACT button, read community information and register a visit saved to the local profile.
 - This is a fictional civic-service location for role-play and community interactions; it does not simulate real police procedures or provide real-world law-enforcement guidance.
+
+
+### Interactive City Hospital
+- Reworked the hospital landmark into an open-front interior with a reception counter, visitor waiting seats, two simple patient beds, privacy screens and interior lighting.
+- Added three ambient medical staff NPCs and retained the looping ambulance as an exterior city-life vehicle.
+- Players can open hospital reception nearby with E or the mobile INTERACT button, read patient-service information and register a visit saved locally in `user://outlaw_hospital.cfg`.
+- Hospital services are fictional role-play interactions, not medical advice or a real emergency service.
