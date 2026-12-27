@@ -10,6 +10,7 @@ const LOAD_SHEDDING_SCRIPT = preload("res://scripts/load_shedding_manager.gd")
 func _ready() -> void:
 	_build_environment()
 	_build_city_block()
+	_build_outer_district()
 	var controls := CanvasLayer.new()
 	controls.set_script(MOBILE_CONTROLS_SCRIPT)
 	add_child(controls)
@@ -93,6 +94,52 @@ func _build_city_block() -> void:
 	_add_streetlight(Vector3(13.8, 0, 13.8))
 	_add_streetlight(Vector3(-13.8, 0, 13.8))
 	_add_streetlight(Vector3(13.8, 0, -13.8))
+
+func _build_outer_district() -> void:
+	# A second ring of streets connects the starter block to a wider neighbourhood.
+	for axis in [-1.0, 1.0]:
+		_add_box(Vector3(11, 0.10, 150), Vector3(axis * 45.0, 0.015, 0), Color(0.075, 0.08, 0.09), false)
+		_add_box(Vector3(150, 0.10, 11), Vector3(0, 0.02, axis * 45.0), Color(0.075, 0.08, 0.09), false)
+		_add_box(Vector3(2.4, 0.025, 150), Vector3(axis * 38.2, 0.09, 0), Color(0.42, 0.42, 0.40), false)
+		_add_box(Vector3(2.4, 0.025, 150), Vector3(axis * 51.8, 0.09, 0), Color(0.42, 0.42, 0.40), false)
+		_add_box(Vector3(150, 0.025, 2.4), Vector3(0, 0.10, axis * 38.2), Color(0.42, 0.42, 0.40), false)
+		_add_box(Vector3(150, 0.025, 2.4), Vector3(0, 0.10, axis * 51.8), Color(0.42, 0.42, 0.40), false)
+	for i in range(-9, 10):
+		_add_box(Vector3(0.18, 0.025, 2.2), Vector3(-45.0, 0.09, float(i) * 7.5), Color(0.88, 0.82, 0.62), false)
+		_add_box(Vector3(2.2, 0.025, 0.18), Vector3(float(i) * 7.5, 0.10, 45.0), Color(0.88, 0.82, 0.62), false)
+	var outer_lots := [
+		Vector3(-62, 0, -62), Vector3(62, 0, -62),
+		Vector3(-62, 0, 62), Vector3(62, 0, 62)
+	]
+	var outer_colors := [Color(0.42, 0.36, 0.30), Color(0.30, 0.40, 0.43), Color(0.48, 0.43, 0.34), Color(0.34, 0.36, 0.42)]
+	for i in range(outer_lots.size()):
+		var height := 11.0 + float(i % 3) * 4.0
+		_add_box(Vector3(17, height, 17), outer_lots[i] + Vector3(0, height * 0.5, 0), outer_colors[i])
+		_add_box(Vector3(7.0, 0.12, 0.12), outer_lots[i] + Vector3(0, height * 0.72, -8.56), Color(0.88, 0.72, 0.42), false)
+	_add_park_area()
+
+func _add_park_area() -> void:
+	_add_box(Vector3(18, 0.16, 18), Vector3(60, 0.10, 0), Color(0.16, 0.29, 0.17), false)
+	for i in range(6):
+		var x := 54.0 + float(i % 3) * 5.5
+		var z := -5.5 + float(i / 3) * 11.0
+		var trunk := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.16
+		trunk_mesh.bottom_radius = 0.22
+		trunk_mesh.height = 2.2
+		trunk.mesh = trunk_mesh
+		trunk.position = Vector3(x, 1.2, z)
+		trunk.material_override = _material(Color(0.25, 0.16, 0.10))
+		add_child(trunk)
+		var crown := MeshInstance3D.new()
+		var crown_mesh := SphereMesh.new()
+		crown_mesh.radius = 1.25
+		crown_mesh.height = 2.5
+		crown.mesh = crown_mesh
+		crown.position = Vector3(x, 2.8, z)
+		crown.material_override = _material(Color(0.12, 0.31, 0.16))
+		add_child(crown)
 
 func _add_streetlight(pos: Vector3) -> void:
 	_add_box(Vector3(0.18, 5.2, 0.18), pos + Vector3(0, 2.6, 0), Color(0.12, 0.13, 0.14))
