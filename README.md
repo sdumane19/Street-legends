@@ -83,3 +83,8 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Walk close to a pedestrian to see an interaction prompt; press E or tap the mobile INTERACT button to start a short conversation.
 - Only the nearest pedestrian responds, preventing overlapping conversations when several people are nearby.
 - Pedestrians briefly face the player and display lightweight ambient dialogue above their heads.
+
+
+### Vehicle collection garage
+- Dealership panel includes a MY GARAGE collection view listing owned vehicles and marking the active ride.
+- Selecting an owned vehicle saves the active vehicle profile; owned vehicles remain stored in the local vehicle save.
