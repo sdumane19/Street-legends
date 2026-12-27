@@ -47,3 +47,8 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 ### Traffic signals
 - Four animated traffic signals cycle through red, green, and amber at the starter intersection.
 - Traffic signal heads are connected to the city power group and go dark during simulated load-shedding, then return when power is restored.
+
+### Night-time building windows
+- City buildings now have warm emissive window panes on their visible sides.
+- Window glow follows the accelerated day/night cycle and switches off during simulated load-shedding.
+- Street lamps and building windows share the same night-light state, while traffic signals remain connected to district power.
