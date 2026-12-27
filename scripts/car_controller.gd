@@ -29,6 +29,9 @@ var rim_nodes: Array[Node3D] = []
 var custom_panel: PanelContainer
 var ride_height: float = 0.0
 var rim_style: int = 0
+var vehicle_condition: float = 100.0
+var _damage_marks: Array[MeshInstance3D] = []
+var _impact_cooldown := 0.0
 
 func _ready() -> void:
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
@@ -37,6 +40,7 @@ func _ready() -> void:
 		if mobile_controls.has_signal("customise_tapped"):
 			mobile_controls.customise_tapped.connect(_toggle_customisation)
 	_build_vehicle()
+	_build_damage_visuals()
 	_build_camera()
 	_build_customisation_ui()
 
@@ -320,7 +324,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	else:
 		velocity.y = 0.0
-	move_and_slide()
+	var impact_speed := absf(speed)
+	var hit_wall := move_and_slide()
+	if _impact_cooldown > 0.0:
+		_impact_cooldown -= delta
+	if get_slide_collision_count() > 0 and impact_speed > 7.0 and _impact_cooldown <= 0.0:
+		apply_vehicle_damage(clampf((impact_speed - 6.0) * 0.75,2.0,18.0))
+		_impact_cooldown = 0.8
+		speed *= -0.12
 
 	# Visual suspension: the chassis settles under acceleration and leans gently into turns.
 	var acceleration_change := (speed - _last_speed) / maxf(delta, 0.001)
@@ -338,6 +349,39 @@ func _physics_process(delta: float) -> void:
 		rim.rotate_y(-speed * delta / 0.39)
 	for wheel in front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, -_steering_input * 0.42, 8.0 * delta)
+
+
+func _build_damage_visuals() -> void:
+	for data in [
+		[Vector3(0.42,0.24,0.035),Vector3(-0.68,1.12,-1.99)],
+		[Vector3(0.42,0.24,0.035),Vector3(0.68,1.12,-1.99)],
+		[Vector3(0.5,0.22,0.035),Vector3(-0.72,1.12,1.99)],
+		[Vector3(0.5,0.22,0.035),Vector3(0.72,1.12,1.99)]
+	]:
+		var mark := _add_visual_box(data[0],data[1],Color(0.08,0.075,0.07))
+		mark.visible = false
+		_damage_marks.append(mark)
+
+func apply_vehicle_damage(amount: float) -> void:
+	var previous := vehicle_condition
+	vehicle_condition = clampf(vehicle_condition - maxf(amount,0.0),0.0,100.0)
+	var damage_count := 4 - int(ceil(vehicle_condition / 25.0))
+	for i in range(_damage_marks.size()):
+		_damage_marks[i].visible = i < damage_count
+	var condition_factor := lerpf(0.55,1.0,vehicle_condition / 100.0)
+	max_speed = 25.0 * condition_factor
+	acceleration = 16.0 * condition_factor
+	if previous > 0.0 and vehicle_condition <= 0.0:
+		speed = 0.0
+
+func repair_vehicle() -> void:
+	vehicle_condition = 100.0
+	for mark in _damage_marks:
+		mark.visible = false
+	max_speed = 25.0
+	acceleration = 16.0
+	braking = 24.0
+	steering_rate = 1.45
 
 func set_vehicle_profile(profile: Dictionary) -> void:
 	max_speed = float(profile.get("top_speed", 25.0))
