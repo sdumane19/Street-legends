@@ -201,3 +201,11 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Regular positive conversations gradually build a shared city reputation score.
 - Relationship progress is stored locally in `user://outlaw_relationships.cfg`.
 - This is the first social-life foundation; deeper NPC schedules, relationship choices and story consequences remain future work.
+
+
+### NPC daily routines and city life
+- Pedestrians now read the accelerated in-game clock and change their activity labels as the day moves through morning, daytime, evening and night.
+- Four lightweight routine profiles add variety: commuters, park walkers, shop workers and students.
+- Walking pace and route direction adjust at different times of day, so the streets feel less static.
+- Walk near a pedestrian to see their current activity alongside the conversation prompt.
+- Routines use the existing day/night clock and lightweight procedural movement to keep the feature suitable for the mobile-friendly foundation.
