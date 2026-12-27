@@ -55,7 +55,7 @@ func _build_environment() -> void:
 	add_child(sun)
 
 func _build_city_block() -> void:
-	_add_box(Vector3(150, 0.5, 150), Vector3(0, -0.3, 0), Color(0.12, 0.14, 0.16), false)
+	_add_box(Vector3(150, 0.5, 150), Vector3(0, -0.3, 0), Color(0.12, 0.14, 0.16), true)
 	_add_box(Vector3(18, 0.12, 150), Vector3(0, 0.02, 0), Color(0.075, 0.08, 0.09), false)
 	_add_box(Vector3(150, 0.12, 18), Vector3(0, 0.03, 0), Color(0.075, 0.08, 0.09), false)
 	_add_box(Vector3(5, 0.22, 150), Vector3(-11.5, 0.08, 0), Color(0.42, 0.42, 0.40), false)
@@ -74,12 +74,12 @@ func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(0, 1.2, -1.5)
+	player.position = Vector3(0, 1.2, -2.5)
 	add_child(player)
 
 	var car := CharacterBody3D.new()
 	car.name = "StarterCar"
 	car.set_script(CAR_SCRIPT)
-	car.position = Vector3(0, 0.65, -5.0)
+	car.position = Vector3(0, 0.65, -5.5)
 	car.set("driver", player)
 	add_child(car)
