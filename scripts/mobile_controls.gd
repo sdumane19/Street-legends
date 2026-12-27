@@ -23,7 +23,7 @@ func is_sprinting() -> bool:
 	return sprinting
 
 func is_braking() -> bool:
-	return braking
+	return braking or sprinting
 
 func _build_hud(root: Control) -> void:
 	var panel := PanelContainer.new()
@@ -47,7 +47,7 @@ func _build_touch_controls(root: Control) -> void:
 	_make_hold_button(root, "◀", "left", Vector2(20, -146))
 	_make_hold_button(root, "▼", "back", Vector2(88, -146))
 	_make_hold_button(root, "▶", "right", Vector2(156, -146))
-	var brake_button := _make_hold_button(root, "BRAKE", "brake", Vector2(-154, -112), Vector2(132, 62))
+	var brake_button := _make_hold_button(root, "SPRINT / BRAKE", "sprint", Vector2(-176, -112), Vector2(154, 62))
 	brake_button.add_theme_font_size_override("font_size", 15)
 	var interact_button := Button.new()
 	interact_button.text = "ENTER / EXIT"
@@ -73,10 +73,14 @@ func _build_touch_controls(root: Control) -> void:
 func _make_hold_button(root: Control, caption: String, action: String, offset: Vector2, button_size: Vector2 = Vector2(64, 64)) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.anchor_left = 0.0
-	button.anchor_right = 0.0
 	button.anchor_top = 1.0
 	button.anchor_bottom = 1.0
+	if offset.x < 0.0:
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+	else:
+		button.anchor_left = 0.0
+		button.anchor_right = 0.0
 	button.offset_left = offset.x
 	button.offset_right = offset.x + button_size.x
 	button.offset_top = offset.y
