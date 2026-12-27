@@ -25,6 +25,7 @@ var _last_speed: float = 0.0
 var _steering_input: float = 0.0
 var paint_targets: Array[MeshInstance3D] = []
 var rim_targets: Array[MeshInstance3D] = []
+var rim_nodes: Array[Node3D] = []
 var custom_panel: PanelContainer
 var ride_height: float = 0.0
 var rim_style: int = 0
@@ -59,6 +60,15 @@ func _build_vehicle() -> void:
 	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(0.62, 0.95, -1.98), Color(1.0, 0.88, 0.58))
 	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(-0.62, 0.92, 1.98), Color(0.85, 0.025, 0.02))
 	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(0.62, 0.92, 1.98), Color(0.85, 0.025, 0.02))
+	# Extra exterior details give the compact hatchback a more finished silhouette.
+	_add_visual_box(Vector3(0.92, 0.20, 0.10), Vector3(0.0, 0.70, -2.00), Color(0.055, 0.06, 0.07))
+	_add_visual_box(Vector3(1.20, 0.10, 0.12), Vector3(0.0, 0.70, 2.00), Color(0.08, 0.085, 0.095))
+	_add_visual_box(Vector3(1.72, 0.12, 0.22), Vector3(0.0, 1.18, 2.02), Color(0.10, 0.11, 0.12))
+	for side in [-1.0, 1.0]:
+		_add_visual_box(Vector3(0.12, 0.12, 0.28), Vector3(side * 0.82, 1.34, -0.62), Color(0.07, 0.08, 0.09))
+		_add_visual_box(Vector3(0.08, 0.10, 0.32), Vector3(side * 0.99, 1.31, -0.62), Color(0.12, 0.14, 0.16))
+		_add_visual_box(Vector3(0.045, 0.045, 0.78), Vector3(side * 0.99, 0.88, 0.0), Color(0.10, 0.11, 0.12))
+		_add_visual_box(Vector3(0.035, 0.045, 0.20), Vector3(side * 0.99, 1.08, -0.30), Color(0.82, 0.78, 0.62))
 	for x in [-0.98, 0.98]:
 		for z in [-1.25, 1.25]:
 			var wheel := MeshInstance3D.new()
@@ -75,21 +85,41 @@ func _build_vehicle() -> void:
 			wheel.material_override = rubber
 			visual_root.add_child(wheel)
 			wheel_nodes.append(wheel)
-			var rim := MeshInstance3D.new()
+			var rim := Node3D.new()
+			rim.name = "AlloyWheel"
+			rim.position = Vector3(x + (0.135 if x > 0.0 else -0.135), 0.42, z)
+			rim.rotation.z = PI * 0.5
+			var rim_face := MeshInstance3D.new()
 			var rim_mesh := CylinderMesh.new()
 			rim_mesh.top_radius = 0.19
 			rim_mesh.bottom_radius = 0.19
 			rim_mesh.height = 0.255
-			rim.mesh = rim_mesh
-			rim.position = Vector3(x + (0.135 if x > 0.0 else -0.135), 0.42, z)
-			rim.rotation.z = PI * 0.5
+			rim_face.mesh = rim_mesh
 			var rim_material := StandardMaterial3D.new()
 			rim_material.albedo_color = Color(0.68, 0.70, 0.73)
 			rim_material.metallic = 0.82
 			rim_material.roughness = 0.24
-			rim.material_override = rim_material
+			rim_face.material_override = rim_material
+			rim.add_child(rim_face)
+			for spoke_index in range(5):
+				var spoke := MeshInstance3D.new()
+				var spoke_mesh := BoxMesh.new()
+				spoke_mesh.size = Vector3(0.055, 0.035, 0.25)
+				spoke.mesh = spoke_mesh
+				spoke.rotation.y = TAU * float(spoke_index) / 5.0
+				spoke.material_override = rim_material
+				rim.add_child(spoke)
+			var hub := MeshInstance3D.new()
+			var hub_mesh := CylinderMesh.new()
+			hub_mesh.top_radius = 0.065
+			hub_mesh.bottom_radius = 0.065
+			hub_mesh.height = 0.045
+			hub.mesh = hub_mesh
+			hub.material_override = rim_material
+			rim.add_child(hub)
 			visual_root.add_child(rim)
-			rim_targets.append(rim)
+			rim_nodes.append(rim)
+			rim_targets.append(rim_face)
 			if z < 0.0:
 				front_wheels.append(wheel)
 
@@ -304,5 +334,7 @@ func _physics_process(delta: float) -> void:
 
 	for wheel in wheel_nodes:
 		wheel.rotate_x(-speed * delta / 0.39)
+	for rim in rim_nodes:
+		rim.rotate_y(-speed * delta / 0.39)
 	for wheel in front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, -_steering_input * 0.42, 8.0 * delta)
