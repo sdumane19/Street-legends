@@ -8,6 +8,7 @@ extends CharacterBody3D
 
 var look_pitch: float = -0.18
 var camera_pivot: Node3D
+var player_camera: Camera3D
 
 func _ready() -> void:
 	_build_body()
@@ -41,11 +42,18 @@ func _build_camera() -> void:
 	spring.spring_length = 5.0
 	spring.margin = 0.2
 	camera_pivot.add_child(spring)
-	var camera := Camera3D.new()
-	camera.current = true
-	camera.fov = 75.0
-	spring.add_child(camera)
+	player_camera = Camera3D.new()
+	player_camera.current = true
+	player_camera.fov = 75.0
+	spring.add_child(player_camera)
 	camera_pivot.rotation.x = look_pitch
+
+func set_driving_mode(active: bool) -> void:
+	set_physics_process(not active)
+	if player_camera != null:
+		player_camera.current = not active
+	if active:
+		velocity = Vector3.ZERO
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
