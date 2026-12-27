@@ -15,6 +15,7 @@ const CLOTHING_STORE_SCRIPT = preload("res://scripts/clothing_store.gd")
 const PROPERTY_HOME_SCRIPT = preload("res://scripts/property_home.gd")
 const VEHICLE_WORKSHOP_SCRIPT = preload("res://scripts/vehicle_workshop.gd")
 const VEHICLE_REPAIR_SCRIPT = preload("res://scripts/vehicle_repair_shop.gd")
+const FUEL_STATION_SCRIPT = preload("res://scripts/fuel_station.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_spawn_property_home()
 	_spawn_vehicle_workshop()
 	_spawn_vehicle_repair_shop()
+	_spawn_fuel_station()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -313,3 +315,9 @@ func _spawn_vehicle_repair_shop() -> void:
 	repair_shop.name = "VehicleRepairShop"
 	repair_shop.set_script(VEHICLE_REPAIR_SCRIPT)
 	add_child(repair_shop)
+
+func _spawn_fuel_station() -> void:
+	var fuel_station := Node3D.new()
+	fuel_station.name = "FuelStation"
+	fuel_station.set_script(FUEL_STATION_SCRIPT)
+	add_child(fuel_station)
