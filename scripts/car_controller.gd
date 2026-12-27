@@ -328,7 +328,13 @@ func _physics_process(delta: float) -> void:
 	var hit_wall := move_and_slide()
 	if _impact_cooldown > 0.0:
 		_impact_cooldown -= delta
-	if get_slide_collision_count() > 0 and impact_speed > 7.0 and _impact_cooldown <= 0.0:
+	var hit_obstacle := false
+	for collision_index in range(get_slide_collision_count()):
+		var collision := get_slide_collision(collision_index)
+		if collision.get_normal().y < 0.65:
+			hit_obstacle = true
+			break
+	if hit_obstacle and impact_speed > 7.0 and _impact_cooldown <= 0.0:
 		apply_vehicle_damage(clampf((impact_speed - 6.0) * 0.75,2.0,18.0))
 		_impact_cooldown = 0.8
 		speed *= -0.12
