@@ -3,14 +3,14 @@ extends Node3D
 const JOBS: Array[Dictionary] = [
 	{
 		"name": "COURIER RUN",
-		"station": Vector3(-21, 0.2, -22),
+		"station": Vector3(-13.5, 0.2, -22),
 		"destination": Vector3(60, 0.2, 0),
 		"reward": 350,
 		"detail": "Pick up a parcel and deliver it to the park-side office."
 	},
 	{
 		"name": "CITY TAXI",
-		"station": Vector3(21, 0.2, 22),
+		"station": Vector3(13.5, 0.2, 22),
 		"destination": Vector3(-62, 0.2, 62),
 		"reward": 500,
 		"detail": "Take a passenger across town to the southern block."
