@@ -66,10 +66,10 @@ func _update_world(phase: float) -> void:
 		_sky_material.sky_top_color = Color(0.012, 0.018, 0.055).lerp(Color(0.12, 0.27, 0.48), daylight)
 		_sky_material.sky_horizon_color = Color(0.055, 0.045, 0.10).lerp(Color(0.78, 0.67, 0.52), daylight)
 	var is_night := daylight < 0.22
-	for street_lamp in get_tree().get_nodes_in_group("city_street_lamps"):
-		if is_instance_valid(street_lamp):
-			street_lamp.set_meta("night_active", is_night)
-			street_lamp.visible = is_night and bool(street_lamp.get_meta("power_available", true))
+	for night_light in get_tree().get_nodes_in_group("city_night_lights"):
+		if is_instance_valid(night_light):
+			night_light.set_meta("night_active", is_night)
+			night_light.visible = is_night and bool(night_light.get_meta("power_available", true))
 	if _clock_label != null:
 		var total_minutes := int(fposmod(phase * 1440.0 + 360.0, 1440.0))
 		var hours := int(total_minutes / 60) % 24
