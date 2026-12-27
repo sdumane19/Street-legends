@@ -1,10 +1,10 @@
-# CROSSROADS: CITY LEGENDS
+# THE OUTLAW: AFTER DARK
 
 An original open-world driving and city-life game built with **Godot 4**. This repository is separate from GLOBAL SOCCER LEAGUE 27.
 
 ## Current foundation
 - Godot 4 project configured for the mobile-friendly Compatibility renderer.
-- Procedurally assembled starter city block with roads, sidewalks, buildings, lighting, sky, six walking pedestrian characters and four looping ambient traffic cars.
+- Procedurally assembled starter city block with roads, sidewalks, buildings, lighting, sky, six walking pedestrian characters and four looping ambient traffic cars, and a South African-inspired load-shedding event system with stage notices and district streetlight outages/restoration.
 - Third-person player controller with walking, sprinting, gravity and mouse camera control.
 - First drivable red starter car with acceleration, reverse, braking, steering, wheel spin and a chase camera.
 - Visual suspension effects: chassis pitch under acceleration/braking, gentle cornering lean and front-wheel steering animation.
@@ -24,7 +24,7 @@ An original open-world driving and city-life game built with **Godot 4**. This r
 
 ## Roadmap
 1. Test and tune vehicle handling, then add proper wheel-collider suspension and improve pedestrian models/animations.
-2. Expand traffic behavior, pedestrian variety and the connected district.
+2. Expand traffic behavior, pedestrian variety and the connected district; make load-shedding affect more city services.
 3. Add fictional story missions, jobs and city activities.
 4. Add vehicle customization, garages, properties and travel systems.
 5. Explore multiplayer only after the single-player foundation is stable.
