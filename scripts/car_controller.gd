@@ -19,6 +19,10 @@ var mobile_controls: Node
 var _touch_look_index: int = -1
 var _look_pitch: float = -0.12
 var wheel_nodes: Array[MeshInstance3D] = []
+var front_wheels: Array[MeshInstance3D] = []
+var visual_root: Node3D
+var _last_speed: float = 0.0
+var _steering_input: float = 0.0
 
 func _ready() -> void:
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
@@ -31,6 +35,9 @@ func set_driver(player: CharacterBody3D) -> void:
 	driver = player
 
 func _build_vehicle() -> void:
+	visual_root = Node3D.new()
+	visual_root.name = "SuspendedVisuals"
+	add_child(visual_root)
 	var collision := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
 	box_shape.size = Vector3(1.9, 1.0, 3.9)
@@ -58,8 +65,10 @@ func _build_vehicle() -> void:
 			rubber.albedo_color = Color(0.035, 0.035, 0.04)
 			rubber.roughness = 0.95
 			wheel.material_override = rubber
-			add_child(wheel)
+			visual_root.add_child(wheel)
 			wheel_nodes.append(wheel)
+			if z < 0.0:
+				front_wheels.append(wheel)
 
 func _add_visual_box(box_size: Vector3, local_position: Vector3, color: Color) -> void:
 	var mesh_instance := MeshInstance3D.new()
@@ -72,7 +81,7 @@ func _add_visual_box(box_size: Vector3, local_position: Vector3, color: Color) -
 	material.metallic = 0.25
 	material.roughness = 0.38
 	mesh_instance.material_override = material
-	add_child(mesh_instance)
+	visual_root.add_child(mesh_instance)
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -139,6 +148,7 @@ func _physics_process(delta: float) -> void:
 		mobile_brake = mobile_controls.is_braking()
 	throttle = clamp(throttle, -1.0, 1.0)
 	steer = clamp(steer, -1.0, 1.0)
+	_steering_input = steer
 	if mobile_brake:
 		speed = move_toward(speed, 0.0, braking * delta)
 	elif throttle > 0.0:
@@ -161,5 +171,18 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+
+	# Visual suspension: the chassis settles under acceleration and leans gently into turns.
+	var acceleration_change := (speed - _last_speed) / maxf(delta, 0.001)
+	_last_speed = speed
+	var target_pitch := clampf(-acceleration_change * 0.0018, -0.09, 0.09)
+	var target_roll := -_steering_input * speed_factor * 0.055
+	var suspension_bob := sin(Time.get_ticks_msec() * 0.012) * 0.018 * speed_factor
+	visual_root.position.y = lerpf(0.0, suspension_bob, 0.35)
+	visual_root.rotation.x = lerpf(visual_root.rotation.x, target_pitch, 5.0 * delta)
+	visual_root.rotation.z = lerpf(visual_root.rotation.z, target_roll, 4.0 * delta)
+
 	for wheel in wheel_nodes:
 		wheel.rotate_x(-speed * delta / 0.39)
+	for wheel in front_wheels:
+		wheel.rotation.y = lerpf_angle(wheel.rotation.y, -_steering_input * 0.42, 8.0 * delta)
