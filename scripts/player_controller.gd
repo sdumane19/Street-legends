@@ -88,6 +88,8 @@ func _physics_process(delta: float) -> void:
 	input_dir = input_dir.limit_length(1.0)
 	var direction := (global_transform.basis.x * input_dir.x + global_transform.basis.z * input_dir.y).normalized()
 	var sprinting := Input.is_key_pressed(KEY_SHIFT)
+	if mobile_controls != null:
+		sprinting = sprinting or mobile_controls.is_sprinting()
 	var target_speed := sprint_speed if sprinting else walk_speed
 	velocity.x = move_toward(velocity.x, direction.x * target_speed, acceleration * delta)
 	velocity.z = move_toward(velocity.z, direction.z * target_speed, acceleration * delta)
