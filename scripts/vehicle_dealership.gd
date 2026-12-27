@@ -16,6 +16,7 @@ var _panel: PanelContainer
 var _status: Label
 var _wallet: Label
 var _nearby := false
+var _garage_mode := false
 
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
@@ -112,6 +113,10 @@ func _build_ui() -> void:
 	stack.add_child(title)
 	_wallet = Label.new()
 	stack.add_child(_wallet)
+	var garage_button := Button.new()
+	garage_button.text = "MY GARAGE  •  OWNED VEHICLES"
+	garage_button.pressed.connect(_show_owned_garage)
+	stack.add_child(garage_button)
 	for vehicle in VEHICLES:
 		var button := Button.new()
 		button.custom_minimum_size.y = 56
@@ -133,6 +138,16 @@ func _toggle_panel() -> void:
 	_panel.visible = not _panel.visible
 	_refresh_status()
 
+func _show_owned_garage() -> void:
+	_garage_mode = true
+	if _status == null:
+		return
+	var owned_text := "YOUR VEHICLE COLLECTION\n"
+	for vehicle in VEHICLES:
+		if _owned.has(str(vehicle["id"])):
+			var marker := "  [ACTIVE]" if str(vehicle["id"]) == _selected_id else ""
+			owned_text += "\n• " + str(vehicle["name"]) + marker
+	_status.text = owned_text + "\n\nChoose an owned vehicle from the list above to make it active."
 func _purchase_or_select(vehicle_id: String) -> void:
 	var chosen: Dictionary = {}
 	for vehicle in VEHICLES:
@@ -151,6 +166,7 @@ func _purchase_or_select(vehicle_id: String) -> void:
 		_owned.append(vehicle_id)
 		_save_dealership()
 	_selected_id = vehicle_id
+	_save_dealership()
 	_apply_selected_vehicle()
 	_refresh_status()
 
@@ -169,7 +185,7 @@ func _refresh_status() -> void:
 	for vehicle in VEHICLES:
 		if _owned.has(str(vehicle["id"])):
 			owned_text += (", " if owned_text != "" else "") + str(vehicle["name"])
-	_status.text = "Selected: " + _selected_name() + "\nOwned: " + owned_text + "\nTap an owned vehicle to select it; buy locked vehicles."
+	_status.text = "Selected: " + _selected_name() + "\nOwned: " + owned_text + "\nMY GARAGE shows your collection. Choose an owned vehicle above to make it active."
 
 func _selected_name() -> String:
 	for vehicle in VEHICLES:
