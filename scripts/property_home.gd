@@ -1,7 +1,7 @@
 extends Node3D
 
-const HOME_POSITION := Vector3(68.0, 0.0, 60.0)
-const DOOR_POSITION := Vector3(68.0, 0.0, 54.5)
+const HOME_POSITION := Vector3(-68.0, 0.0, -20.0)
+const DOOR_POSITION := Vector3(-68.0, 0.0, -25.5)
 const PURCHASE_PRICE := 2500
 const RENT_PRICE := 150
 var _player: Node3D
