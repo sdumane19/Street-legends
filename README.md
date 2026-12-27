@@ -88,3 +88,9 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 ### Vehicle collection garage
 - Dealership panel includes a MY GARAGE collection view listing owned vehicles and marking the active ride.
 - Selecting an owned vehicle saves the active vehicle profile; owned vehicles remain stored in the local vehicle save.
+
+
+### City performance workshop
+- Performance workshop located in the starter city district; open with U or the Android PERFORMANCE WORKSHOP button when nearby.
+- Engine upgrades improve acceleration, handling upgrades improve steering response, and brake upgrades increase braking strength.
+- Each category has three paid levels; wallet deductions and upgrade levels are saved locally in `user://outlaw_workshop.cfg`.
