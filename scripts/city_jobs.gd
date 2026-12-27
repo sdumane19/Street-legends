@@ -11,7 +11,7 @@ const JOBS: Array[Dictionary] = [
 	{
 		"name": "CITY TAXI",
 		"station": Vector3(13.5, 0.2, 22),
-		"destination": Vector3(-62, 0.2, 62),
+		"destination": Vector3(-52, 0.2, 62),
 		"reward": 500,
 		"detail": "Take a passenger across town to the southern block."
 	},
