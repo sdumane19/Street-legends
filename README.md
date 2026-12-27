@@ -139,3 +139,10 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Airport ground-service vehicles, luggage carts and a simple boarding bridge fill out the aircraft stand.
 - Flight booking now uses a short boarding countdown before moving the player to the selected fictional destination.
 - Airport passengers reuse the game's procedural pedestrian character system and remain fictional background characters.
+
+
+### Airport check-in and boarding experience
+- Added a clearly marked security checkpoint arch and luggage scanner as airport scenery.
+- Airport travelers can select a destination, complete check-in and receive a fictional boarding-pass code before boarding.
+- Boarding now requires a passport, a selected flight and a completed check-in; the gate displays a short acceptance countdown before travel.
+- Added two ambient airport staff NPCs near the check-in and gate areas. Security is represented as a simple, friendly game checkpoint without real-world screening or bypass instructions.
