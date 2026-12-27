@@ -94,3 +94,10 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Performance workshop located in the starter city district; open with U or the Android PERFORMANCE WORKSHOP button when nearby.
 - Engine upgrades improve acceleration, handling upgrades improve steering response, and brake upgrades increase braking strength.
 - Each category has three paid levels; wallet deductions and upgrade levels are saved locally in `user://outlaw_workshop.cfg`.
+
+
+### Vehicle damage and repair
+- Vehicle obstacle impacts at speed reduce condition and reveal staged exterior damage marks; ordinary road contact does not count as impact.
+- Reduced condition limits vehicle acceleration and top speed.
+- The Auto Care repair bay restores condition and base handling/performance for $450, using the city-job wallet.
+- Open with R on PC or the Android AUTO REPAIR button near the repair bay while in the vehicle.
