@@ -9,6 +9,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 - Third-person player controller with walking, sprinting, gravity and camera look.
 - Drivable starter car with acceleration, reverse, braking, steering, wheel animation and chase camera.
 - Starter vehicle garage with selectable paint colours, rim finishes and adjustable ride height / stance.
+- Downtown Motors showroom with three fictional vehicle performance profiles, cash purchases, owned-vehicle selection and saved dealership inventory.
 - Refined starter hatchback exterior with mirrors, side trim, bumpers, rear spoiler and animated five-spoke alloy wheels.
 - Android touch HUD with movement, look, sprint/brake and enter/exit controls.
 - Fictional district load-shedding events that switch streetlights off and on, then restore power.
@@ -24,6 +25,8 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 ## Controls
 - WASD / Arrow keys: Move and drive
 - C: Open or close vehicle customisation while near the car or driving
+- E near Downtown Motors or the Android DEALERSHIP button: Open the showroom
+- Buy vehicles with cash earned from city jobs; purchased vehicles remain owned after restarting
 - Shift: Sprint
 - E: Interact, start/finish a job, or enter/exit the starter car
 - Hold right mouse button: Capture mouse and look around
@@ -45,7 +48,7 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 
 A polished, enormous open world with the scale and fidelity of a major AAA release takes a large team and years of production. This project will grow through smaller playable milestones, with performance considered for Android from the beginning.
 
-**Testing note:** The latest scripts have been committed to GitHub, but the new job system and recent world changes still need to be run in Godot on desktop and Android.
+**Testing note:** The dealership scripts have been committed to GitHub and the repository files were re-fetched for verification. Godot runtime testing remains pending.
 
 ### Traffic signals
 - Four animated traffic signals cycle through red, green, and amber at the starter intersection.
