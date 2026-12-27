@@ -6,6 +6,8 @@ An original open-world driving and city-life game built with **Godot 4**. This r
 - Godot 4 project configured for the mobile-friendly Compatibility renderer.
 - Procedurally assembled starter city block with roads, sidewalks, buildings, lighting and sky.
 - Third-person player controller with walking, sprinting, gravity and mouse camera control.
+- First drivable red starter car with acceleration, reverse, braking, steering, wheel spin and a chase camera.
+- Press **E** near the car to enter or exit; use **WASD / Arrow keys** to drive.
 
 ## Run it
 1. Install Godot 4.3 or newer.
@@ -20,12 +22,11 @@ An original open-world driving and city-life game built with **Godot 4**. This r
 - Escape: Release mouse
 
 ## Roadmap
-1. Improve character animation, camera feel and touch controls.
-2. Add a drivable test vehicle and responsive vehicle camera.
-3. Add traffic, pedestrians and a larger connected district.
-4. Add fictional story missions, jobs and city activities.
-5. Add vehicle customization, garages, properties and travel systems.
-6. Explore multiplayer only after the single-player foundation is stable.
+1. Improve vehicle handling, suspension feel, character animation and touch controls.
+2. Add traffic, pedestrians and a larger connected district.
+3. Add fictional story missions, jobs and city activities.
+4. Add vehicle customization, garages, properties and travel systems.
+5. Explore multiplayer only after the single-player foundation is stable.
 
 ## Design principles
 - Original world, characters, missions and branding.
