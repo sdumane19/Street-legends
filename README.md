@@ -160,3 +160,25 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Added three ambient medical staff NPCs and retained the looping ambulance as an exterior city-life vehicle.
 - Players can open hospital reception nearby with E or the mobile INTERACT button, read patient-service information and register a visit saved locally in `user://outlaw_hospital.cfg`.
 - Hospital services are fictional role-play interactions, not medical advice or a real emergency service.
+
+
+### Grand City Mall
+- Added a new multi-level procedural mall in the expanded civic district, with an upper balcony, escalator-style stairs, storefronts, seating, display counters and ambient customer NPCs.
+- Threads Fashion, Tech Hub and City Cafe offer small fictional purchases using the in-game cash wallet.
+- Players can open the mall menu with E or the Android INTERACT button while nearby.
+- The mall's current architecture and props are procedural starter geometry; detailed art assets and runtime tuning remain future work.
+
+### City Justice Centre and fictional custody storyline
+- Added a public courtroom with judge's bench, defence and prosecution desks, gallery seating and ambient visitors.
+- The role-play case flow includes a fictional arrest/case opening, a hearing with a judge, defence lawyer and prosecutor, and a timed custody sentence that begins after the hearing.
+- A supervised recreation group lets the character meet people and build friendships during the story.
+- The storyline focuses on fair hearings and respectful social support; bullying is not depicted as entertainment. Custody is a fictional game mechanic, not a simulation of real legal procedure.
+
+### Metro Police and Moshate Security road patrols
+- Added ambient metro-police patrol cars and fictional Moshate Security vehicles to the expanded district roads.
+- Patrol vehicles follow set traffic routes as background city activity. They do not pursue the player or provide real-world enforcement or evasion instructions.
+- Moshate Security is represented as a fictional in-game company identity.
+
+### Hospital check-up and recovery stay
+- Hospital reception now offers a short check-up and recovery stay with a timed completion message.
+- Medical care remains a simple, non-graphic fictional interaction; the game does not depict injections or real medical procedures.
