@@ -104,7 +104,7 @@ func _add_streetlight(pos: Vector3) -> void:
 	lamp.light_color = Color(1.0, 0.78, 0.48)
 	lamp.light_energy = 1.15
 	lamp.omni_range = 11.0
-	lamp.visible = false
+	lamp.visible = true
 	lamp.add_to_group("city_power_lights")
 	add_child(lamp)
 
