@@ -96,6 +96,7 @@ func _build_city_block() -> void:
 	for i in range(lots.size()):
 		var height := 9.0 + float((i * 7) % 5) * 3.0
 		_add_box(Vector3(15, height, 15), lots[i] + Vector3(0, height * 0.5, 0), building_colors[i % building_colors.size()])
+		_add_building_windows(lots[i], height, 15.0, 15.0)
 	_add_box(Vector3(12, 4, 8), Vector3(-21, 2, -22), Color(0.58, 0.28, 0.16))
 	_add_box(Vector3(12, 4, 8), Vector3(21, 2, 22), Color(0.18, 0.34, 0.38))
 	_add_streetlight(Vector3(-13.8, 0, -13.8))
@@ -123,8 +124,43 @@ func _build_outer_district() -> void:
 	for i in range(outer_lots.size()):
 		var height := 11.0 + float(i % 3) * 4.0
 		_add_box(Vector3(17, height, 17), outer_lots[i] + Vector3(0, height * 0.5, 0), outer_colors[i])
+		_add_building_windows(outer_lots[i], height, 17.0, 17.0)
 		_add_box(Vector3(7.0, 0.12, 0.12), outer_lots[i] + Vector3(0, height * 0.72, -8.56), Color(0.88, 0.72, 0.42), false)
 	_add_park_area()
+
+func _add_building_windows(center: Vector3, building_height: float, building_width: float, building_depth: float) -> void:
+	var floors := maxi(2, int(building_height / 3.2))
+	var columns := maxi(2, int(building_width / 3.0))
+	var window_material := StandardMaterial3D.new()
+	window_material.albedo_color = Color(1.0, 0.68, 0.28)
+	window_material.emission_enabled = true
+	window_material.emission = Color(1.0, 0.48, 0.16)
+	window_material.emission_energy_multiplier = 1.1
+	window_material.roughness = 0.35
+	for face in range(4):
+		for floor_index in range(floors):
+			for column in range(columns):
+				var window := MeshInstance3D.new()
+				var pane := BoxMesh.new()
+				pane.size = Vector3(0.82, 0.9, 0.10) if face < 2 else Vector3(0.10, 0.9, 0.82)
+				window.mesh = pane
+				var across := (float(column) - float(columns - 1) * 0.5) * 2.7
+				var height := 1.9 + float(floor_index) * 2.8
+				if face == 0:
+					window.position = center + Vector3(across, height, -building_depth * 0.5 - 0.06)
+				elif face == 1:
+					window.position = center + Vector3(across, height, building_depth * 0.5 + 0.06)
+				elif face == 2:
+					window.position = center + Vector3(-building_width * 0.5 - 0.06, height, across)
+				else:
+					window.position = center + Vector3(building_width * 0.5 + 0.06, height, across)
+				window.material_override = window_material
+				window.visible = false
+				window.add_to_group("city_power_lights")
+				window.add_to_group("city_night_lights")
+				window.set_meta("night_active", false)
+				window.set_meta("power_available", true)
+				add_child(window)
 
 func _add_park_area() -> void:
 	_add_box(Vector3(18, 0.16, 18), Vector3(60, 0.10, 0), Color(0.16, 0.29, 0.17), false)
