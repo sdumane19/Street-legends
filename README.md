@@ -182,3 +182,9 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 ### Hospital check-up and recovery stay
 - Hospital reception now offers a short check-up and recovery stay with a timed completion message.
 - Medical care remains a simple, non-graphic fictional interaction; the game does not depict injections or real medical procedures.
+
+## City detention role-play
+- City Detention Centre with a visible reception area, simple cell-room layout and supervised recreation space.
+- Optional fictional eight-minute custody stay, with a timer and return to the saved entry location when complete.
+- Recreation friendship interaction and visitor-request activity.
+- This is fictional game role-play, not a simulation of real detention procedures.
