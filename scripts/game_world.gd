@@ -24,6 +24,7 @@ const SHOPPING_MALL_SCRIPT = preload("res://scripts/shopping_mall.gd")
 const JUSTICE_CENTRE_SCRIPT = preload("res://scripts/justice_centre.gd")
 const METRO_PATROL_SCRIPT = preload("res://scripts/metro_patrol_car.gd")
 const MOSHATE_SECURITY_SCRIPT = preload("res://scripts/moshate_security_car.gd")
+const DETENTION_SCRIPT = preload("res://scripts/detention_facility.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_spawn_shopping_mall()
 	_spawn_justice_centre()
 	_spawn_city_patrols()
+	_spawn_detention_facility()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -411,3 +413,10 @@ func _spawn_city_patrols() -> void:
 		security.set_script(MOSHATE_SECURITY_SCRIPT)
 		add_child(security)
 		security.call("setup",security_routes[i][0],security_routes[i][1],Color(0.12,0.14,0.16),6.5)
+
+
+func _spawn_detention_facility() -> void:
+	var facility := Node3D.new()
+	facility.name = "CityDetentionFacility"
+	facility.set_script(DETENTION_SCRIPT)
+	add_child(facility)
