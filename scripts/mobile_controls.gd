@@ -4,6 +4,7 @@ signal interact_tapped
 signal customise_tapped
 signal dealership_tapped
 signal character_tapped
+signal clothing_shop_tapped
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -99,6 +100,19 @@ func _build_touch_controls(root: Control) -> void:
 	dealer_button.add_theme_font_size_override("font_size", 13)
 	dealer_button.pressed.connect(func(): dealership_tapped.emit())
 	root.add_child(dealer_button)
+	var clothing_button := Button.new()
+	clothing_button.text = "CLOTHING SHOP"
+	clothing_button.anchor_left = 0.5
+	clothing_button.anchor_right = 0.5
+	clothing_button.anchor_top = 1.0
+	clothing_button.anchor_bottom = 1.0
+	clothing_button.offset_left = -92
+	clothing_button.offset_right = 92
+	clothing_button.offset_top = -280
+	clothing_button.offset_bottom = -224
+	clothing_button.add_theme_font_size_override("font_size", 13)
+	clothing_button.pressed.connect(func(): clothing_shop_tapped.emit())
+	root.add_child(clothing_button)
 	var character_button := Button.new()
 	character_button.text = "CHARACTER"
 	character_button.anchor_left = 0.5
