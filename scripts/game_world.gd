@@ -2,10 +2,14 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player_controller.gd")
 const CAR_SCRIPT = preload("res://scripts/car_controller.gd")
+const MOBILE_CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
 
 func _ready() -> void:
 	_build_environment()
 	_build_city_block()
+	var controls := CanvasLayer.new()
+	controls.set_script(MOBILE_CONTROLS_SCRIPT)
+	add_child(controls)
 	_spawn_player()
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -55,6 +59,7 @@ func _build_environment() -> void:
 	add_child(sun)
 
 func _build_city_block() -> void:
+	# The road foundation now has collision so the player and car stay on the street.
 	_add_box(Vector3(150, 0.5, 150), Vector3(0, -0.3, 0), Color(0.12, 0.14, 0.16), true)
 	_add_box(Vector3(18, 0.12, 150), Vector3(0, 0.02, 0), Color(0.075, 0.08, 0.09), false)
 	_add_box(Vector3(150, 0.12, 18), Vector3(0, 0.03, 0), Color(0.075, 0.08, 0.09), false)
@@ -62,6 +67,12 @@ func _build_city_block() -> void:
 	_add_box(Vector3(5, 0.22, 150), Vector3(11.5, 0.08, 0), Color(0.42, 0.42, 0.40), false)
 	_add_box(Vector3(150, 0.22, 5), Vector3(0, 0.08, -11.5), Color(0.42, 0.42, 0.40), false)
 	_add_box(Vector3(150, 0.22, 5), Vector3(0, 0.08, 11.5), Color(0.42, 0.42, 0.40), false)
+	for i in range(-6, 7):
+		_add_box(Vector3(0.22, 0.025, 3.0), Vector3(0, 0.105, float(i) * 7.0), Color(0.88, 0.82, 0.62), false)
+		_add_box(Vector3(3.0, 0.025, 0.22), Vector3(float(i) * 7.0, 0.11, 0), Color(0.88, 0.82, 0.62), false)
+	for i in range(6):
+		_add_box(Vector3(0.8, 0.035, 5.5), Vector3(-8.4 + float(i) * 1.65, 0.14, -9.0), Color(0.92, 0.91, 0.82), false)
+		_add_box(Vector3(0.8, 0.035, 5.5), Vector3(8.4 - float(i) * 1.65, 0.14, 9.0), Color(0.92, 0.91, 0.82), false)
 	var building_colors := [Color(0.55, 0.48, 0.39), Color(0.32, 0.39, 0.47), Color(0.58, 0.57, 0.52), Color(0.36, 0.34, 0.32)]
 	var lots := [Vector3(-31, 0, -31), Vector3(31, 0, -31), Vector3(-31, 0, 31), Vector3(31, 0, 31), Vector3(-55, 0, 0), Vector3(55, 0, 0), Vector3(0, 0, -55), Vector3(0, 0, 55)]
 	for i in range(lots.size()):
@@ -69,6 +80,15 @@ func _build_city_block() -> void:
 		_add_box(Vector3(15, height, 15), lots[i] + Vector3(0, height * 0.5, 0), building_colors[i % building_colors.size()])
 	_add_box(Vector3(12, 4, 8), Vector3(-21, 2, -22), Color(0.58, 0.28, 0.16))
 	_add_box(Vector3(12, 4, 8), Vector3(21, 2, 22), Color(0.18, 0.34, 0.38))
+	_add_streetlight(Vector3(-13.8, 0, -13.8))
+	_add_streetlight(Vector3(13.8, 0, 13.8))
+	_add_streetlight(Vector3(-13.8, 0, 13.8))
+	_add_streetlight(Vector3(13.8, 0, -13.8))
+
+func _add_streetlight(pos: Vector3) -> void:
+	_add_box(Vector3(0.18, 5.2, 0.18), pos + Vector3(0, 2.6, 0), Color(0.12, 0.13, 0.14))
+	_add_box(Vector3(1.1, 0.16, 0.18), pos + Vector3(0.45, 5.1, 0), Color(0.12, 0.13, 0.14))
+	_add_box(Vector3(0.45, 0.16, 0.45), pos + Vector3(0.9, 5.0, 0), Color(0.92, 0.78, 0.48), false)
 
 func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
@@ -76,7 +96,6 @@ func _spawn_player() -> void:
 	player.set_script(PLAYER_SCRIPT)
 	player.position = Vector3(0, 1.2, -2.5)
 	add_child(player)
-
 	var car := CharacterBody3D.new()
 	car.name = "StarterCar"
 	car.set_script(CAR_SCRIPT)
