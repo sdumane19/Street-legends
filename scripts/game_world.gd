@@ -6,12 +6,14 @@ const MOBILE_CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_car.gd")
 const LOAD_SHEDDING_SCRIPT = preload("res://scripts/load_shedding_manager.gd")
+const TRAFFIC_SIGNALS_SCRIPT = preload("res://scripts/traffic_signals.gd")
 const CITY_JOBS_SCRIPT = preload("res://scripts/city_jobs.gd")
 
 func _ready() -> void:
 	_build_environment()
 	_build_city_block()
 	_build_outer_district()
+	_spawn_traffic_signals()
 	var controls := CanvasLayer.new()
 	controls.set_script(MOBILE_CONTROLS_SCRIPT)
 	add_child(controls)
@@ -156,6 +158,12 @@ func _add_streetlight(pos: Vector3) -> void:
 	lamp.visible = true
 	lamp.add_to_group("city_power_lights")
 	add_child(lamp)
+
+func _spawn_traffic_signals() -> void:
+	var signals := Node3D.new()
+	signals.name = "TrafficSignals"
+	signals.set_script(TRAFFIC_SIGNALS_SCRIPT)
+	add_child(signals)
 
 func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
