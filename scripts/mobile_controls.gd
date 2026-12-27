@@ -1,0 +1,106 @@
+extends CanvasLayer
+
+signal interact_tapped
+
+var move_vector: Vector2 = Vector2.ZERO
+var sprinting: bool = false
+var braking: bool = false
+var _held: Dictionary = {}
+
+func _ready() -> void:
+	add_to_group("mobile_controls")
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	_build_hud(root)
+	_build_touch_controls(root)
+
+func get_move_vector() -> Vector2:
+	return move_vector
+
+func is_sprinting() -> bool:
+	return sprinting
+
+func is_braking() -> bool:
+	return braking
+
+func _build_hud(root: Control) -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(18, 18)
+	panel.custom_minimum_size = Vector2(260, 64)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.035, 0.045, 0.84)
+	style.border_color = Color(0.82, 0.62, 0.24, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	panel.add_theme_stylebox_override("panel", style)
+	root.add_child(panel)
+	var label := Label.new()
+	label.text = "STREET LIFE  •  FREE ROAM\nCITY DISTRICT  |  DAY 01"
+	label.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78))
+	label.add_theme_font_size_override("font_size", 15)
+	panel.add_child(label)
+
+func _build_touch_controls(root: Control) -> void:
+	_make_hold_button(root, "▲", "forward", Vector2(88, -218))
+	_make_hold_button(root, "◀", "left", Vector2(20, -146))
+	_make_hold_button(root, "▼", "back", Vector2(88, -146))
+	_make_hold_button(root, "▶", "right", Vector2(156, -146))
+	var brake_button := _make_hold_button(root, "BRAKE", "brake", Vector2(-154, -112), Vector2(132, 62))
+	brake_button.add_theme_font_size_override("font_size", 15)
+	var interact_button := Button.new()
+	interact_button.text = "ENTER / EXIT"
+	interact_button.anchor_left = 1.0
+	interact_button.anchor_right = 1.0
+	interact_button.anchor_top = 1.0
+	interact_button.anchor_bottom = 1.0
+	interact_button.offset_left = -164
+	interact_button.offset_right = -18
+	interact_button.offset_top = -190
+	interact_button.offset_bottom = -126
+	interact_button.add_theme_font_size_override("font_size", 14)
+	var interact_style := StyleBoxFlat.new()
+	interact_style.bg_color = Color(0.035, 0.045, 0.055, 0.84)
+	interact_style.border_color = Color(0.82, 0.62, 0.24, 0.95)
+	interact_style.set_border_width_all(2)
+	interact_style.set_corner_radius_all(14)
+	interact_button.add_theme_stylebox_override("normal", interact_style)
+	interact_button.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	interact_button.pressed.connect(func(): interact_tapped.emit())
+	root.add_child(interact_button)
+
+func _make_hold_button(root: Control, caption: String, action: String, offset: Vector2, button_size: Vector2 = Vector2(64, 64)) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.anchor_left = 0.0
+	button.anchor_right = 0.0
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = offset.x
+	button.offset_right = offset.x + button_size.x
+	button.offset_top = offset.y
+	button.offset_bottom = offset.y + button_size.y
+	button.add_theme_font_size_override("font_size", 24)
+	button.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.035, 0.045, 0.055, 0.78)
+	normal.border_color = Color(0.82, 0.62, 0.24, 0.9)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(14)
+	button.add_theme_stylebox_override("normal", normal)
+	var pressed_style := normal.duplicate()
+	pressed_style.bg_color = Color(0.72, 0.49, 0.14, 0.95)
+	button.add_theme_stylebox_override("pressed", pressed_style)
+	button.button_down.connect(_set_action.bind(action, true))
+	button.button_up.connect(_set_action.bind(action, false))
+	root.add_child(button)
+	return button
+
+func _set_action(action: String, active: bool) -> void:
+	_held[action] = active
+	sprinting = bool(_held.get("sprint", false))
+	braking = bool(_held.get("brake", false))
+	var horizontal := float(bool(_held.get("right", false))) - float(bool(_held.get("left", false)))
+	var vertical := float(bool(_held.get("back", false))) - float(bool(_held.get("forward", false)))
+	move_vector = Vector2(horizontal, vertical).normalized()
