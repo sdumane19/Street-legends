@@ -1,0 +1,141 @@
+extends CharacterBody3D
+
+@export var acceleration: float = 16.0
+@export var reverse_acceleration: float = 9.0
+@export var max_speed: float = 25.0
+@export var reverse_speed: float = 9.0
+@export var braking: float = 24.0
+@export var coast_drag: float = 5.0
+@export var steering_rate: float = 1.45
+@export var gravity: float = 22.0
+
+var driver: CharacterBody3D
+var driving := false
+var speed := 0.0
+var camera: Camera3D
+var wheel_nodes: Array[MeshInstance3D] = []
+
+func _ready() -> void:
+	_build_vehicle()
+	_build_camera()
+
+func set_driver(player: CharacterBody3D) -> void:
+	driver = player
+
+func _build_vehicle() -> void:
+	var collision := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(1.9, 1.0, 3.9)
+	collision.shape = box_shape
+	collision.position.y = 0.72
+	add_child(collision)
+
+	_add_visual_box(Vector3(1.95, 0.55, 3.9), Vector3(0, 0.82, 0), Color(0.72, 0.055, 0.035))
+	_add_visual_box(Vector3(1.55, 0.62, 1.85), Vector3(0, 1.38, -0.15), Color(0.12, 0.18, 0.23))
+	_add_visual_box(Vector3(1.58, 0.08, 1.92), Vector3(0, 1.72, -0.15), Color(0.72, 0.055, 0.035))
+	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(-0.62, 0.95, -1.98), Color(1.0, 0.88, 0.58))
+	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(0.62, 0.95, -1.98), Color(1.0, 0.88, 0.58))
+	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(-0.62, 0.92, 1.98), Color(0.85, 0.025, 0.02))
+	_add_visual_box(Vector3(0.42, 0.16, 0.08), Vector3(0.62, 0.92, 1.98), Color(0.85, 0.025, 0.02))
+
+	for x in [-0.98, 0.98]:
+		for z in [-1.25, 1.25]:
+			var wheel := MeshInstance3D.new()
+			var cylinder := CylinderMesh.new()
+			cylinder.top_radius = 0.39
+			cylinder.bottom_radius = 0.39
+			cylinder.height = 0.24
+			wheel.mesh = cylinder
+			wheel.position = Vector3(x, 0.42, z)
+			wheel.rotation.z = PI * 0.5
+			var rubber := StandardMaterial3D.new()
+			rubber.albedo_color = Color(0.035, 0.035, 0.04)
+			rubber.roughness = 0.95
+			wheel.material_override = rubber
+			add_child(wheel)
+			wheel_nodes.append(wheel)
+
+func _add_visual_box(box_size: Vector3, local_position: Vector3, color: Color) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	mesh_instance.mesh = mesh
+	mesh_instance.position = local_position
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = 0.25
+	material.roughness = 0.38
+	mesh_instance.material_override = material
+	add_child(mesh_instance)
+
+func _build_camera() -> void:
+	var pivot := Node3D.new()
+	pivot.position.y = 2.1
+	add_child(pivot)
+	var spring := SpringArm3D.new()
+	spring.spring_length = 7.0
+	spring.margin = 0.25
+	pivot.add_child(spring)
+	camera = Camera3D.new()
+	camera.current = false
+	camera.fov = 78.0
+	spring.add_child(camera)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		if driving:
+			_exit_vehicle()
+		elif driver != null and global_position.distance_to(driver.global_position) < 3.5:
+			_enter_vehicle()
+
+func _enter_vehicle() -> void:
+	driving = true
+	driver.call("set_driving_mode", true)
+	driver.visible = false
+	driver.set_collision_layer_value(1, false)
+	driver.set_collision_mask_value(1, false)
+	camera.current = true
+
+func _exit_vehicle() -> void:
+	driving = false
+	if driver != null:
+		driver.global_position = global_position + global_transform.basis.x * 2.2 + Vector3.UP * 0.2
+		driver.visible = true
+		driver.set_collision_layer_value(1, true)
+		driver.set_collision_mask_value(1, true)
+		driver.call("set_driving_mode", false)
+	speed = 0.0
+	velocity = Vector3.ZERO
+
+func _physics_process(delta: float) -> void:
+	if not driving:
+		return
+
+	var throttle := float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
+	var steer := float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
+
+	if throttle > 0.0:
+		speed = move_toward(speed, max_speed, acceleration * delta)
+	elif throttle < 0.0:
+		if speed > 1.0:
+			speed = move_toward(speed, 0.0, braking * delta)
+		else:
+			speed = move_toward(speed, -reverse_speed, reverse_acceleration * delta)
+	else:
+		speed = move_toward(speed, 0.0, coast_drag * delta)
+
+	var speed_factor := clamp(absf(speed) / 5.0, 0.0, 1.0)
+	if absf(speed) > 0.15:
+		rotation.y -= steer * steering_rate * speed_factor * signf(speed) * delta
+
+	var forward := -global_transform.basis.z
+	velocity.x = forward.x * speed
+	velocity.z = forward.z * speed
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+	for wheel in wheel_nodes:
+		wheel.rotate_x(-speed * delta / 0.39)
