@@ -193,3 +193,11 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Completing the fictional court hearing now transfers the player character directly to the City Detention Centre.
 - The court's sentence duration is passed to the detention timer, so both locations use the same in-game custody period.
 - The character returns to the location outside the facility when the sentence timer completes.
+
+
+### NPC friendships and city reputation
+- Pedestrian conversations now build a saved friendship score for each named NPC; familiar characters greet the player differently as the friendship grows.
+- Each NPC remembers how many conversations they have had with the player, even after restarting the game.
+- Regular positive conversations gradually build a shared city reputation score.
+- Relationship progress is stored locally in `user://outlaw_relationships.cfg`.
+- This is the first social-life foundation; deeper NPC schedules, relationship choices and story consequences remain future work.
