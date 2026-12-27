@@ -7,10 +7,12 @@ const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_car.gd")
 const LOAD_SHEDDING_SCRIPT = preload("res://scripts/load_shedding_manager.gd")
 const TRAFFIC_SIGNALS_SCRIPT = preload("res://scripts/traffic_signals.gd")
+const DAY_NIGHT_SCRIPT = preload("res://scripts/day_night_manager.gd")
 const CITY_JOBS_SCRIPT = preload("res://scripts/city_jobs.gd")
 
 func _ready() -> void:
 	_build_environment()
+	_spawn_day_night_manager()
 	_build_city_block()
 	_build_outer_district()
 	_spawn_traffic_signals()
@@ -65,11 +67,13 @@ func _build_environment() -> void:
 	env.ambient_light_energy = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = env
+	world_env.add_to_group("day_night_environment")
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
 	sun.light_energy = 1.2
 	sun.shadow_enabled = true
+	sun.add_to_group("day_night_sun")
 	add_child(sun)
 
 func _build_city_block() -> void:
@@ -158,6 +162,12 @@ func _add_streetlight(pos: Vector3) -> void:
 	lamp.visible = true
 	lamp.add_to_group("city_power_lights")
 	add_child(lamp)
+
+func _spawn_day_night_manager() -> void:
+	var manager := Node.new()
+	manager.name = "DayNightManager"
+	manager.set_script(DAY_NIGHT_SCRIPT)
+	add_child(manager)
 
 func _spawn_traffic_signals() -> void:
 	var signals := Node3D.new()
