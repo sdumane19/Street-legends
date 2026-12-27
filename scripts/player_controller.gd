@@ -12,6 +12,9 @@ var camera_pivot: Node3D
 var player_camera: Camera3D
 var mobile_controls: Node
 var _touch_look_index: int = -1
+var _head_visual: MeshInstance3D
+var _hair_visual: MeshInstance3D
+var _accessory_visual: MeshInstance3D
 
 func _ready() -> void:
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
@@ -38,6 +41,42 @@ func _build_body() -> void:
 	material.roughness = 0.82
 	visual.material_override = material
 	add_child(visual)
+	var head := MeshInstance3D.new()
+	head.name = "CharacterHead"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.27
+	head_mesh.height = 0.54
+	head.mesh = head_mesh
+	head.position = Vector3(0, 1.66, 0)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.43, 0.25, 0.17)
+	head.material_override = skin
+	add_child(head)
+	_head_visual = head
+	var hair := MeshInstance3D.new()
+	hair.name = "CharacterHair"
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.275
+	hair_mesh.height = 0.25
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0, 1.88, 0)
+	var hair_material := StandardMaterial3D.new()
+	hair_material.albedo_color = Color(0.025, 0.022, 0.02)
+	hair.material_override = hair_material
+	add_child(hair)
+	_hair_visual = hair
+	var accessory := MeshInstance3D.new()
+	accessory.name = "CharacterAccessory"
+	var accessory_mesh := BoxMesh.new()
+	accessory_mesh.size = Vector3(0.42, 0.07, 0.12)
+	accessory.mesh = accessory_mesh
+	accessory.position = Vector3(0, 1.72, -0.23)
+	var accessory_material := StandardMaterial3D.new()
+	accessory_material.albedo_color = Color(0.015, 0.018, 0.022)
+	accessory.material_override = accessory_material
+	add_child(accessory)
+	_accessory_visual = accessory
+	_accessory_visual.visible = false
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -99,3 +138,30 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+
+func set_character_appearance(outfit_color: Color, skin_color: Color, hair_style: int, accessory_style: int) -> void:
+	var body := get_node_or_null("CharacterVisual") as MeshInstance3D
+	if body != null:
+		var outfit := StandardMaterial3D.new()
+		outfit.albedo_color = outfit_color
+		outfit.roughness = 0.82
+		body.material_override = outfit
+	if _head_visual != null:
+		var skin := StandardMaterial3D.new()
+		skin.albedo_color = skin_color
+		skin.roughness = 0.9
+		_head_visual.material_override = skin
+	if _hair_visual != null:
+		_hair_visual.scale = Vector3(1.0, 1.0, 1.0)
+		if hair_style == 1:
+			_hair_visual.scale = Vector3(1.12, 1.18, 1.12)
+		elif hair_style == 2:
+			_hair_visual.scale = Vector3(0.96, 0.58, 0.96)
+	if _accessory_visual != null:
+		_accessory_visual.visible = accessory_style != 0
+		if accessory_style == 2:
+			_accessory_visual.scale = Vector3(1.0, 1.8, 1.0)
+			_accessory_visual.position.y = 1.88
+		else:
+			_accessory_visual.scale = Vector3.ONE
+			_accessory_visual.position.y = 1.72
