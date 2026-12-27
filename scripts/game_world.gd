@@ -9,6 +9,7 @@ const LOAD_SHEDDING_SCRIPT = preload("res://scripts/load_shedding_manager.gd")
 const TRAFFIC_SIGNALS_SCRIPT = preload("res://scripts/traffic_signals.gd")
 const DAY_NIGHT_SCRIPT = preload("res://scripts/day_night_manager.gd")
 const CITY_JOBS_SCRIPT = preload("res://scripts/city_jobs.gd")
+const DEALERSHIP_SCRIPT = preload("res://scripts/vehicle_dealership.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_spawn_pedestrians()
 	_spawn_traffic()
 	_spawn_city_jobs()
+	_spawn_vehicle_dealership()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -265,3 +267,9 @@ func _spawn_city_jobs() -> void:
 	jobs.name = "CityJobs"
 	jobs.set_script(CITY_JOBS_SCRIPT)
 	add_child(jobs)
+
+func _spawn_vehicle_dealership() -> void:
+	var dealer := Node3D.new()
+	dealer.name = "VehicleDealership"
+	dealer.set_script(DEALERSHIP_SCRIPT)
+	add_child(dealer)
