@@ -338,3 +338,13 @@ func _physics_process(delta: float) -> void:
 		rim.rotate_y(-speed * delta / 0.39)
 	for wheel in front_wheels:
 		wheel.rotation.y = lerp_angle(wheel.rotation.y, -_steering_input * 0.42, 8.0 * delta)
+
+func set_vehicle_profile(profile: Dictionary) -> void:
+	max_speed = float(profile.get("top_speed", 25.0))
+	acceleration = float(profile.get("acceleration", 16.0))
+	reverse_speed = float(profile.get("reverse_speed", 9.0))
+	var paint := profile.get("paint", Color(0.72, 0.055, 0.035)) as Color
+	for target in paint_targets:
+		var material := target.material_override as StandardMaterial3D
+		if material != null:
+			material.albedo_color = paint
