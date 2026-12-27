@@ -19,6 +19,7 @@ const FUEL_STATION_SCRIPT = preload("res://scripts/fuel_station.gd")
 const POLICE_PATROL_SCRIPT = preload("res://scripts/police_patrol_car.gd")
 const AMBULANCE_SCRIPT = preload("res://scripts/ambulance_car.gd")
 const AIRPORT_TRAVEL_SCRIPT = preload("res://scripts/airport_travel.gd")
+const PUBLIC_SAFETY_SCRIPT = preload("res://scripts/public_safety_station.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_spawn_fuel_station()
 	_spawn_hospital()
 	_spawn_airport()
+	_spawn_public_safety_station()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -400,3 +402,10 @@ func _spawn_airport() -> void:
 	airport.name = "AirportTravel"
 	airport.set_script(AIRPORT_TRAVEL_SCRIPT)
 	add_child(airport)
+
+
+func _spawn_public_safety_station() -> void:
+	var station := Node3D.new()
+	station.name = "PublicSafetyStation"
+	station.set_script(PUBLIC_SAFETY_SCRIPT)
+	add_child(station)
