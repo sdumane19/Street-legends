@@ -57,7 +57,7 @@ func _update_world(phase: float) -> void:
 	var daylight := clampf(sin(phase * TAU), 0.0, 1.0)
 	var sun_energy := lerpf(0.06, 1.25, daylight)
 	if _sun != null:
-		_sun.rotation_degrees = Vector3(-90.0 + phase * 360.0, -32.0, 0.0)
+		_sun.rotation_degrees = Vector3(-90.0 + cos(phase * TAU) * 90.0, -32.0, 0.0)
 		_sun.light_energy = sun_energy
 		_sun.light_color = Color(1.0, 0.72, 0.48).lerp(Color(1.0, 0.97, 0.88), daylight)
 	if _environment != null:
@@ -66,7 +66,7 @@ func _update_world(phase: float) -> void:
 		_sky_material.sky_top_color = Color(0.012, 0.018, 0.055).lerp(Color(0.12, 0.27, 0.48), daylight)
 		_sky_material.sky_horizon_color = Color(0.055, 0.045, 0.10).lerp(Color(0.78, 0.67, 0.52), daylight)
 	if _clock_label != null:
-		var total_minutes := int(phase * 1440.0)
+		var total_minutes := int(fposmod(phase * 1440.0 + 360.0, 1440.0))
 		var hours := int(total_minutes / 60) % 24
 		var minutes := total_minutes % 60
 		var period := "NIGHT" if daylight < 0.18 else ("SUNRISE" if hours < 8 else ("SUNSET" if hours >= 17 else "DAY"))
