@@ -6,6 +6,8 @@ var _player: Node3D
 var _panel: PanelContainer
 var _status: Label
 var _visits := 0
+var _recovery_timer: Timer
+var _recovering := false
 
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
@@ -17,6 +19,11 @@ func _ready() -> void:
 	_spawn_ambulance()
 	_load_profile()
 	_build_ui()
+	_recovery_timer = Timer.new()
+	_recovery_timer.one_shot = true
+	_recovery_timer.wait_time = 10.0
+	_recovery_timer.timeout.connect(_finish_recovery)
+	add_child(_recovery_timer)
 	var controls := get_tree().get_first_node_in_group("mobile_controls")
 	if controls != null and controls.has_signal("interact_tapped"):
 		controls.interact_tapped.connect(_toggle_panel)
@@ -148,6 +155,10 @@ func _build_ui() -> void:
 	checkin.text = "REGISTER A HOSPITAL VISIT"
 	checkin.pressed.connect(_register_visit)
 	stack.add_child(checkin)
+	var recovery := Button.new()
+	recovery.text = "CHECK-UP & SHORT RECOVERY STAY"
+	recovery.pressed.connect(_start_recovery)
+	stack.add_child(recovery)
 	var info := Button.new()
 	info.text = "PATIENT SERVICES INFORMATION"
 	info.pressed.connect(func(): _status.text = "Reception can direct visitors to patient care, the waiting area and general hospital information. This is a fictional game service.")
@@ -156,6 +167,18 @@ func _build_ui() -> void:
 	close.text = "CLOSE"
 	close.pressed.connect(func(): _panel.visible = false)
 	stack.add_child(close)
+
+func _start_recovery() -> void:
+	if _recovering:
+		_status.text = "Your character is already in the recovery area."
+		return
+	_recovering = true
+	_status.text = "A staff member has checked your character in. Recovery stay: 10 seconds of game time. This is a simple fictional care sequence."
+	_recovery_timer.start()
+
+func _finish_recovery() -> void:
+	_recovering = false
+	_status.text = "Recovery stay complete. Your character has been cleared to leave the hospital."
 
 func _register_visit() -> void:
 	_visits += 1
