@@ -23,6 +23,8 @@ var _accessory_index := 0
 
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
+	if _player == null:
+		_player = get_node_or_null("../Player")
 	_controls = get_tree().get_first_node_in_group("mobile_controls")
 	_load_character()
 	_build_ui()
