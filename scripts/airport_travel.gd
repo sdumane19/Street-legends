@@ -14,6 +14,9 @@ var _car: Node3D
 var _panel: PanelContainer
 var _status: Label
 var _passport_owned := false
+var _selected_flight := -1
+var _boarding_active := false
+var _boarding_timer := 0.0
 
 func _ready() -> void:
 	_jobs = get_node_or_null("../CityJobs")
@@ -23,6 +26,7 @@ func _ready() -> void:
 	_car = get_node_or_null("../StarterCar")
 	_build_terminal()
 	_build_terminal_interior()
+	_build_aircraft_and_apron()
 	_spawn_passengers()
 	_load_passport()
 	_build_ui()
@@ -31,8 +35,11 @@ func _ready() -> void:
 		controls.airport_tapped.connect(_toggle_panel)
 
 func _build_terminal() -> void:
-	_add_box(Vector3(22,7,13),Vector3(0,3.5,66),Color(0.72,0.76,0.79))
-	_add_box(Vector3(22.5,0.35,13.5),Vector3(0,7.15,66),Color(0.12,0.17,0.22))
+	# Open-sided terminal shell keeps the check-in hall visible from outside.
+	_add_box(Vector3(22,0.35,13.5),Vector3(0,7.15,66),Color(0.12,0.17,0.22))
+	_add_box(Vector3(0.45,6.8,13),Vector3(-10.8,3.5,66),Color(0.72,0.76,0.79))
+	_add_box(Vector3(0.45,6.8,13),Vector3(10.8,3.5,66),Color(0.72,0.76,0.79))
+	_add_box(Vector3(22,6.8,0.45),Vector3(0,3.5,72.3),Color(0.72,0.76,0.79))
 	_add_box(Vector3(8,4.5,0.2),Vector3(0,3.0,59.35),Color(0.16,0.35,0.45))
 	_add_box(Vector3(3.2,0.6,0.18),Vector3(0,5.8,59.2),Color(0.78,0.12,0.10))
 	var sign := Label3D.new()
@@ -130,18 +137,25 @@ func _build_ui() -> void:
 	for i in range(FLIGHTS.size()):
 		var flight_button := Button.new()
 		flight_button.text = str(FLIGHTS[i]["name"])+"  •  $"+str(FLIGHTS[i]["fare"])
-		flight_button.pressed.connect(_book_flight.bind(i))
+		flight_button.pressed.connect(_select_flight.bind(i))
 		stack.add_child(flight_button)
+	var board_button := Button.new()
+	board_button.text = "BOARD SELECTED FLIGHT"
+	board_button.pressed.connect(_begin_boarding)
+	stack.add_child(board_button)
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
 	close_button.pressed.connect(func(): _panel.visible = false)
 	stack.add_child(close_button)
 
-func _process(_delta: float) -> void:
-	if _panel == null or _panel.visible:
+func _process(delta: float) -> void:
+	if not _boarding_active:
 		return
-	if _actor_position().distance_to(AIRPORT_POSITION) <= 9.0:
-		pass
+	_boarding_timer -= delta
+	if _boarding_timer > 0.0:
+		_status.text = "BOARDING PASS ACCEPTED\nProceeding to gate... "+str(ceili(_boarding_timer))
+		return
+	_complete_flight()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
@@ -174,32 +188,51 @@ func _buy_passport() -> void:
 	_save_passport()
 	_refresh_status()
 
-func _book_flight(index: int) -> void:
-	if not _passport_owned:
-		_status.text = "Travel desk: get your passport before booking a flight."
+func _select_flight(index: int) -> void:
+	if index < 0 or index >= FLIGHTS.size():
 		return
-	if index < 0 or index >= FLIGHTS.size() or _jobs == null:
-		return
+	_selected_flight = index
 	var flight: Dictionary = FLIGHTS[index]
+	_status.text = "SELECTED: "+str(flight["name"])+"\\nFare: $"+str(flight["fare"])+"\\nGet your passport, then board."
+
+func _begin_boarding() -> void:
+	if _boarding_active:
+		return
+	if not _passport_owned:
+		_status.text = "Passport required. Visit the passport office first."
+		return
+	if _selected_flight < 0 or _selected_flight >= FLIGHTS.size():
+		_status.text = "Choose a destination before boarding."
+		return
+	if _jobs == null:
+		_status.text = "Travel desk unavailable."
+		return
+	var flight: Dictionary = FLIGHTS[_selected_flight]
 	var fare := int(flight["fare"])
 	if int(_jobs.get("cash")) < fare:
 		_status.text = "Not enough cash for this ticket. Fare: $"+str(fare)+"."
 		return
 	_jobs.set("cash",int(_jobs.get("cash"))-fare)
 	_jobs.call("_save_profile")
+	_boarding_active = true
+	_boarding_timer = 4.0
+	_status.text = "BOARDING PASS ACCEPTED\\nPlease wait at the gate."
+
+func _complete_flight() -> void:
+	if _selected_flight < 0 or _selected_flight >= FLIGHTS.size():
+		_boarding_active = false
+		return
+	var flight: Dictionary = FLIGHTS[_selected_flight]
+	_boarding_active = false
 	_panel.visible = false
 	if _car != null and bool(_car.get("driving")):
 		_car.set("driving",false)
-		if _player != null:
-			_player.global_position = flight["arrival"]
-	else:
-		if _player != null:
-			_player.global_position = flight["arrival"]
+	if _player != null:
+		_player.global_position = flight["arrival"]
 	if _car != null:
 		_car.global_position = flight["arrival"]+Vector3(2,0,3)
-	_status.text = "Boarding complete. Welcome to "+str(flight["name"])+"."
 	_panel.visible = true
-	_refresh_status(str(flight["name"])+" • "+str(flight["description"]))
+	_refresh_status("Arrived at "+str(flight["name"])+" • "+str(flight["description"]))
 
 func _refresh_status(extra: String = "") -> void:
 	if _status == null:
@@ -273,3 +306,83 @@ func _spawn_passengers() -> void:
 		passenger.set_script(passenger_script)
 		add_child(passenger)
 		passenger.call("setup",routes[i][0],routes[i][1],0.35 + float(i % 2) * 0.12)
+
+ 
+func _build_aircraft_and_apron() -> void:
+	_add_box(Vector3(34,0.08,25),Vector3(17,0.04,91),Color(0.20,0.22,0.24),false)
+	for stand in range(2):
+		var x := 9.0 + float(stand) * 16.0
+		_add_box(Vector3(0.18,0.035,16),Vector3(x,0.10,91),Color(0.92,0.82,0.50),false)
+		_add_box(Vector3(0.18,0.035,2.5),Vector3(x,0.11,84.2),Color(0.92,0.82,0.50),false)
+		var stand_label := Label3D.new()
+		stand_label.text = "STAND 0%d" % (stand + 1)
+		stand_label.position = Vector3(x,0.5,82.5)
+		stand_label.font_size = 18
+		stand_label.pixel_size = 0.01
+		stand_label.modulate = Color(1.0,0.86,0.52)
+		add_child(stand_label)
+	_build_aircraft(Vector3(17,0,91))
+
+func _build_aircraft(origin: Vector3) -> void:
+	var plane := Node3D.new()
+	plane.name = "ParkedPassengerAircraft"
+	plane.position = origin
+	add_child(plane)
+	var white := _mat(Color(0.88,0.91,0.94))
+	var blue := _mat(Color(0.10,0.25,0.42))
+	var dark := _mat(Color(0.08,0.11,0.15))
+	var fuselage := MeshInstance3D.new()
+	var fuselage_mesh := CylinderMesh.new()
+	fuselage_mesh.top_radius = 0.72
+	fuselage_mesh.bottom_radius = 0.72
+	fuselage_mesh.height = 15.0
+	fuselage.mesh = fuselage_mesh
+	fuselage.rotation_degrees.x = 90
+	fuselage.material_override = white
+	plane.add_child(fuselage)
+	var wing := MeshInstance3D.new()
+	var wing_mesh := BoxMesh.new()
+	wing_mesh.size = Vector3(17.0,0.22,2.4)
+	wing.mesh = wing_mesh
+	wing.position = Vector3(0,0,0.5)
+	wing.material_override = white
+	plane.add_child(wing)
+	var tail_wing := MeshInstance3D.new()
+	var tail_mesh := BoxMesh.new()
+	tail_mesh.size = Vector3(5.2,0.18,1.25)
+	tail_wing.mesh = tail_mesh
+	tail_wing.position = Vector3(0,1.15,-6.2)
+	tail_wing.material_override = blue
+	plane.add_child(tail_wing)
+	var fin := MeshInstance3D.new()
+	var fin_mesh := BoxMesh.new()
+	fin_mesh.size = Vector3(0.22,2.3,2.6)
+	fin.mesh = fin_mesh
+	fin.position = Vector3(0,1.2,-6.2)
+	fin.material_override = blue
+	plane.add_child(fin)
+	for side in [-1.0,1.0]:
+		var engine := MeshInstance3D.new()
+		var engine_mesh := CylinderMesh.new()
+		engine_mesh.top_radius = 0.48
+		engine_mesh.bottom_radius = 0.48
+		engine_mesh.height = 2.2
+		engine.mesh = engine_mesh
+		engine.rotation_degrees.x = 90
+		engine.position = Vector3(side*4.5,-0.35,0.8)
+		engine.material_override = dark
+		plane.add_child(engine)
+		var window_strip := MeshInstance3D.new()
+		var strip_mesh := BoxMesh.new()
+		strip_mesh.size = Vector3(0.08,0.18,8.0)
+		window_strip.mesh = strip_mesh
+		window_strip.position = Vector3(side*0.70,0.28,0)
+		window_strip.material_override = blue
+		plane.add_child(window_strip)
+	var plane_label := Label3D.new()
+	plane_label.text = "OUTLAW AIR"
+	plane_label.position = Vector3(0,0.95,0.5)
+	plane_label.font_size = 20
+	plane_label.pixel_size = 0.008
+	plane_label.modulate = Color(0.16,0.35,0.58)
+	plane.add_child(plane_label)
