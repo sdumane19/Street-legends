@@ -75,3 +75,9 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 ### Traffic signal behaviour
 - Ambient traffic reads the intersection signal phase and slows to a stop before the junction on red and amber.
 - Rear brake lights glow while vehicles wait, then traffic accelerates smoothly when the signal turns green.
+
+ 
+### Pedestrian conversations
+- Walk close to a pedestrian to see an interaction prompt; press E or tap the mobile INTERACT button to start a short conversation.
+- Only the nearest pedestrian responds, preventing overlapping conversations when several people are nearby.
+- Pedestrians briefly face the player and display lightweight ambient dialogue above their heads.
