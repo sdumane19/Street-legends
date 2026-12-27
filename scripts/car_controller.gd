@@ -173,8 +173,9 @@ func _build_customisation_ui() -> void:
 func _toggle_customisation() -> void:
 	if custom_panel == null:
 		return
-	if not driving and global_position.distance_to(driver.global_position) > 4.0 if driver != null else not driving:
-		return
+	if not driving:
+		if driver == null or global_position.distance_to(driver.global_position) > 4.0:
+			return
 	custom_panel.visible = not custom_panel.visible
 
 func _set_vehicle_paint(paint: Color) -> void:
