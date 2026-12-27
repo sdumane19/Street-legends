@@ -50,7 +50,7 @@ func _build_touch_controls(root: Control) -> void:
 	var brake_button := _make_hold_button(root, "SPRINT / BRAKE", "sprint", Vector2(-176, -112), Vector2(154, 62))
 	brake_button.add_theme_font_size_override("font_size", 15)
 	var interact_button := Button.new()
-	interact_button.text = "ENTER / EXIT"
+	interact_button.text = "INTERACT / CAR"
 	interact_button.anchor_left = 1.0
 	interact_button.anchor_right = 1.0
 	interact_button.anchor_top = 1.0
