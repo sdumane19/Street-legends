@@ -7,6 +7,12 @@ var _target: Vector3
 var _phase := 0.0
 var _limbs: Array[Node3D] = []
 var _visual_root: Node3D
+var _prompt: Label3D
+var _dialogue: Label3D
+var _dialogue_time: float = 0.0
+var _e_was_down: bool = false
+var _talk_index: int = -1
+var _talk_lines: Array[String] = ["Hey! Welcome to the neighbourhood.", "Busy day in the city today.", "The park is a good place to relax."]
 
 func setup(start_point: Vector3, end_point: Vector3, speed: float = 1.15) -> void:
 	position = start_point
@@ -16,7 +22,12 @@ func setup(start_point: Vector3, end_point: Vector3, speed: float = 1.15) -> voi
 	walk_speed = speed
 
 func _ready() -> void:
+	add_to_group("city_pedestrians")
 	_build_person()
+	_build_interaction_labels()
+	var controls := get_tree().get_first_node_in_group("mobile_controls")
+	if controls != null and controls.has_signal("interact_tapped"):
+		controls.interact_tapped.connect(_on_interact_tapped)
 
 func _mat(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -89,7 +100,68 @@ func _build_person() -> void:
 		_mesh(leg, foot, Vector3(0, -0.62, -0.06), shoes)
 		_limbs.append(leg)
 
+
+func _build_interaction_labels() -> void:
+	_prompt = Label3D.new()
+	_prompt.text = "E / INTERACT  •  TALK"
+	_prompt.font_size = 32
+	_prompt.pixel_size = 0.006
+	_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_prompt.position = Vector3(0, 2.25, 0)
+	_prompt.modulate = Color(1.0, 0.88, 0.48)
+	_prompt.visible = false
+	add_child(_prompt)
+	_dialogue = Label3D.new()
+	_dialogue.font_size = 38
+	_dialogue.pixel_size = 0.005
+	_dialogue.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_dialogue.position = Vector3(0, 2.85, 0)
+	_dialogue.modulate = Color(1.0, 1.0, 0.92)
+	_dialogue.visible = false
+	add_child(_dialogue)
+
+func _is_nearest_interactable(player: Node3D) -> bool:
+	var nearest: Node3D = null
+	var nearest_distance := 2.8
+	for person in get_tree().get_nodes_in_group("city_pedestrians"):
+		if not is_instance_valid(person):
+			continue
+		var distance := person.global_position.distance_to(player.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = person
+	return nearest == self
+
+func _try_talk() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null or global_position.distance_to(player.global_position) > 2.8:
+		return
+	if not _is_nearest_interactable(player):
+		return
+	_talk_index = (_talk_index + 1) % _talk_lines.size()
+	_dialogue.text = _talk_lines[_talk_index]
+	_dialogue.visible = true
+	_dialogue_time = 3.2
+	_prompt.visible = false
+	var to_player := player.global_position - global_position
+	to_player.y = 0.0
+	if to_player.length() > 0.01:
+		rotation.y = atan2(-to_player.x, -to_player.z)
+
+func _on_interact_tapped() -> void:
+	_try_talk()
+
 func _process(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var nearby := player != null and global_position.distance_to(player.global_position) <= 2.8 and _is_nearest_interactable(player)
+	_prompt.visible = nearby and _dialogue_time <= 0.0
+	if _dialogue_time > 0.0:
+		_dialogue_time = maxf(0.0, _dialogue_time - delta)
+		_dialogue.visible = _dialogue_time > 0.0
+	var e_down := Input.is_key_pressed(KEY_E)
+	if e_down and not _e_was_down:
+		_try_talk()
+	_e_was_down = e_down
 	var direction := _target - global_position
 	direction.y = 0.0
 	if direction.length() < 0.35:
