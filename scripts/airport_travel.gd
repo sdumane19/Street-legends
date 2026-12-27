@@ -1,0 +1,216 @@
+extends Node3D
+
+const AIRPORT_POSITION := Vector3(0, 0, 66)
+const PASSPORT_COST := 300
+const FLIGHTS: Array[Dictionary] = [
+	{"name":"CAPE MERIDIAN","fare":450,"arrival":Vector3(-55,1.2,55),"description":"Coastal district • shops and waterfront"},
+	{"name":"SUNSET BAY","fare":650,"arrival":Vector3(55,1.2,-55),"description":"Beachfront district • scenic roads"},
+	{"name":"HIGHVELD CITY","fare":350,"arrival":Vector3(0,1.2,0),"description":"Central district • city jobs and services"}
+]
+
+var _jobs: Node
+var _player: Node3D
+var _car: Node3D
+var _panel: PanelContainer
+var _status: Label
+var _passport_owned := false
+
+func _ready() -> void:
+	_jobs = get_node_or_null("../CityJobs")
+	_player = get_tree().get_first_node_in_group("player")
+	if _player == null:
+		_player = get_node_or_null("../Player")
+	_car = get_node_or_null("../StarterCar")
+	_build_terminal()
+	_load_passport()
+	_build_ui()
+	var controls := get_tree().get_first_node_in_group("mobile_controls")
+	if controls != null and controls.has_signal("airport_tapped"):
+		controls.airport_tapped.connect(_toggle_panel)
+
+func _build_terminal() -> void:
+	_add_box(Vector3(22,7,13),Vector3(0,3.5,66),Color(0.72,0.76,0.79))
+	_add_box(Vector3(22.5,0.35,13.5),Vector3(0,7.15,66),Color(0.12,0.17,0.22))
+	_add_box(Vector3(8,4.5,0.2),Vector3(0,3.0,59.35),Color(0.16,0.35,0.45))
+	_add_box(Vector3(3.2,0.6,0.18),Vector3(0,5.8,59.2),Color(0.78,0.12,0.10))
+	var sign := Label3D.new()
+	sign.text = "OUTLAW INTERNATIONAL\nAIRPORT  •  DEPARTURES"
+	sign.position = Vector3(0,8.4,59.0)
+	sign.font_size = 32
+	sign.pixel_size = 0.009
+	sign.modulate = Color(0.95,0.92,0.82)
+	add_child(sign)
+	var runway := MeshInstance3D.new()
+	var runway_mesh := BoxMesh.new()
+	runway_mesh.size = Vector3(12,0.12,85)
+	runway.mesh = runway_mesh
+	runway.position = Vector3(0,0.02,112)
+	runway.material_override = _mat(Color(0.09,0.10,0.12))
+	add_child(runway)
+	for i in range(12):
+		_add_box(Vector3(0.35,0.025,3.2),Vector3(0,0.10,76.0+float(i)*6.0),Color(0.92,0.92,0.86),false)
+	var marker := MeshInstance3D.new()
+	var marker_mesh := CylinderMesh.new()
+	marker_mesh.top_radius = 1.1
+	marker_mesh.bottom_radius = 1.1
+	marker_mesh.height = 0.12
+	marker.mesh = marker_mesh
+	marker.position = Vector3(0,0.14,56)
+	marker.material_override = _mat(Color(0.86,0.65,0.20),true)
+	add_child(marker)
+	var prompt := Label3D.new()
+	prompt.text = "AIRPORT\nE / TRAVEL"
+	prompt.position = Vector3(0,2.0,55.5)
+	prompt.font_size = 30
+	prompt.pixel_size = 0.009
+	prompt.modulate = Color(1.0,0.86,0.48)
+	add_child(prompt)
+
+func _add_box(size: Vector3,pos: Vector3,color: Color,solid: bool = false) -> void:
+	var mesh_node := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.material_override = _mat(color)
+	add_child(mesh_node)
+	if solid:
+		var body := StaticBody3D.new()
+		body.position = pos
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		collision.shape = shape
+		body.add_child(collision)
+		add_child(body)
+
+func _mat(color: Color,glow: bool = false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.75
+	if glow:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 1.5
+	return material
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "AirportHUD"
+	add_child(layer)
+	_panel = PanelContainer.new()
+	_panel.position = Vector2(250,100)
+	_panel.custom_minimum_size = Vector2(390,350)
+	_panel.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025,0.035,0.05,0.96)
+	style.border_color = Color(0.84,0.65,0.25,1)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	_panel.add_theme_stylebox_override("panel",style)
+	layer.add_child(_panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",8)
+	_panel.add_child(stack)
+	var title := Label.new()
+	title.text = "OUTLAW INTERNATIONAL • FLIGHTS"
+	title.add_theme_font_size_override("font_size",18)
+	title.add_theme_color_override("font_color",Color(1.0,0.84,0.42))
+	stack.add_child(title)
+	_status = Label.new()
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.text = "Passport required for international travel."
+	stack.add_child(_status)
+	var passport_button := Button.new()
+	passport_button.text = "PASSPORT OFFICE • $300"
+	passport_button.pressed.connect(_buy_passport)
+	stack.add_child(passport_button)
+	for i in range(FLIGHTS.size()):
+		var flight_button := Button.new()
+		flight_button.text = str(FLIGHTS[i]["name"])+"  •  $"+str(FLIGHTS[i]["fare"])
+		flight_button.pressed.connect(_book_flight.bind(i))
+		stack.add_child(flight_button)
+	var close_button := Button.new()
+	close_button.text = "CLOSE"
+	close_button.pressed.connect(func(): _panel.visible = false)
+	stack.add_child(close_button)
+
+func _process(_delta: float) -> void:
+	if _panel == null or _panel.visible:
+		return
+	if _actor_position().distance_to(AIRPORT_POSITION) <= 9.0:
+		pass
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		if _actor_position().distance_to(AIRPORT_POSITION) <= 9.0:
+			_toggle_panel()
+
+func _actor_position() -> Vector3:
+	if _car != null and bool(_car.get("driving")):
+		return _car.global_position
+	if _player != null:
+		return _player.global_position
+	return Vector3.ZERO
+
+func _toggle_panel() -> void:
+	if _actor_position().distance_to(AIRPORT_POSITION) > 12.0:
+		return
+	_panel.visible = not _panel.visible
+	_refresh_status()
+
+func _buy_passport() -> void:
+	if _passport_owned:
+		_status.text = "Passport already issued and saved to your profile."
+		return
+	if _jobs == null or int(_jobs.get("cash")) < PASSPORT_COST:
+		_status.text = "Not enough cash. Passport fee: $300."
+		return
+	_jobs.set("cash",int(_jobs.get("cash"))-PASSPORT_COST)
+	_jobs.call("_save_profile")
+	_passport_owned = true
+	_save_passport()
+	_refresh_status()
+
+func _book_flight(index: int) -> void:
+	if not _passport_owned:
+		_status.text = "Travel desk: get your passport before booking a flight."
+		return
+	if index < 0 or index >= FLIGHTS.size() or _jobs == null:
+		return
+	var flight: Dictionary = FLIGHTS[index]
+	var fare := int(flight["fare"])
+	if int(_jobs.get("cash")) < fare:
+		_status.text = "Not enough cash for this ticket. Fare: $"+str(fare)+"."
+		return
+	_jobs.set("cash",int(_jobs.get("cash"))-fare)
+	_jobs.call("_save_profile")
+	_panel.visible = false
+	if _car != null and bool(_car.get("driving")):
+		_car.set("driving",false)
+		if _player != null:
+			_player.global_position = flight["arrival"]
+	else:
+		if _player != null:
+			_player.global_position = flight["arrival"]
+	if _car != null:
+		_car.global_position = flight["arrival"]+Vector3(2,0,3)
+	_status.text = "Boarding complete. Welcome to "+str(flight["name"])+"."
+	_panel.visible = true
+	_refresh_status(str(flight["name"])+" • "+str(flight["description"]))
+
+func _refresh_status(extra: String = "") -> void:
+	if _status == null:
+		return
+	var passport_text := "PASSPORT: ISSUED" if _passport_owned else "PASSPORT: NOT ISSUED • $300"
+	_status.text = passport_text+"\n"+("Select a destination below." if extra.is_empty() else extra)
+
+func _load_passport() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://outlaw_travel.cfg") == OK:
+		_passport_owned = bool(config.get_value("travel","passport_owned",false))
+
+func _save_passport() -> void:
+	var config := ConfigFile.new()
+	config.set_value("travel","passport_owned",_passport_owned)
+	config.save("user://outlaw_travel.cfg")
