@@ -155,8 +155,6 @@ func _try_talk() -> void:
 		return
 	_conversation_count += 1
 	_friendship = mini(100, _friendship + 2)
-	if _conversation_count % 3 == 0:
-		_city_reputation = mini(100, _city_reputation + 1)
 	_save_relationship()
 	_talk_index = (_talk_index + 1) % _talk_lines.size()
 	var greeting := _talk_lines[_talk_index]
@@ -220,6 +218,9 @@ func _load_relationship() -> void:
 func _save_relationship() -> void:
 	var config := ConfigFile.new()
 	config.load("user://outlaw_relationships.cfg")
+	_city_reputation = int(config.get_value("city", "reputation", 0))
+	if _conversation_count % 3 == 0:
+		_city_reputation = mini(100, _city_reputation + 1)
 	config.set_value("people", _npc_id + "_friendship", _friendship)
 	config.set_value("people", _npc_id + "_conversations", _conversation_count)
 	config.set_value("city", "reputation", _city_reputation)
