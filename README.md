@@ -5,8 +5,8 @@ An original open-world driving and city-life game built with **Godot 4**. This p
 ## Current foundation
 - Godot 4 project configured for the mobile-friendly Compatibility renderer.
 - Starter city block plus connected outer streets, larger buildings and a small public park.
-- Six walking pedestrian characters and four looping ambient traffic cars.
-- Third-person player controller with walking, sprinting, gravity and camera look.
+- Six walking pedestrian characters with varied clothing colours, layered body parts, shoes and swinging-limb walk cycles; four looping ambient traffic cars.
+- Third-person player with a more detailed procedural humanoid silhouette, outfit, hair, accessories, shoes and walk/run limb animation.
 - Drivable starter car with acceleration, reverse, braking, steering, wheel animation and chase camera.
 - Starter vehicle garage with selectable paint colours, rim finishes and adjustable ride height / stance.
 - Downtown Motors showroom with three fictional vehicle performance profiles, cash purchases, owned-vehicle selection and saved dealership inventory.
