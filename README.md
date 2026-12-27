@@ -68,3 +68,8 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Player wallet, completed job count and selected outfit are saved locally in `user://outlaw_save.cfg`.
 - Three outfit colour presets can be cycled with `C` on keyboard.
 - The profile HUD displays job progress and the selected outfit.
+
+
+### Traffic signal behaviour
+- Ambient traffic reads the intersection signal phase and slows to a stop before the junction on red and amber.
+- Rear brake lights glow while vehicles wait, then traffic accelerates smoothly when the signal turns green.
