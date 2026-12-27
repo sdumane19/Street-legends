@@ -63,7 +63,7 @@ func _set_city_power(is_on: bool) -> void:
 	for light in get_tree().get_nodes_in_group("city_power_lights"):
 		if is_instance_valid(light):
 			light.set_meta("power_available", is_on)
-			if light.is_in_group("city_street_lamps"):
+			if light.is_in_group("city_night_lights"):
 				light.visible = is_on and bool(light.get_meta("night_active", false))
 			else:
 				light.visible = is_on
