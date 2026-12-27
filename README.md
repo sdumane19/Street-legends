@@ -55,3 +55,9 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - City buildings now have warm emissive window panes on their visible sides.
 - Window glow follows the accelerated day/night cycle and switches off during simulated load-shedding.
 - Street lamps and building windows share the same night-light state, while traffic signals remain connected to district power.
+
+
+### Player profile and saving
+- Player wallet, completed job count and selected outfit are saved locally in `user://outlaw_save.cfg`.
+- Three outfit colour presets can be cycled with `C` on keyboard.
+- The profile HUD displays job progress and the selected outfit.
