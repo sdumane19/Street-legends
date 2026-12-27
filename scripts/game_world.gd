@@ -5,6 +5,7 @@ const CAR_SCRIPT = preload("res://scripts/car_controller.gd")
 const MOBILE_CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_car.gd")
+const LOAD_SHEDDING_SCRIPT = preload("res://scripts/load_shedding_manager.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -12,6 +13,10 @@ func _ready() -> void:
 	var controls := CanvasLayer.new()
 	controls.set_script(MOBILE_CONTROLS_SCRIPT)
 	add_child(controls)
+	var power_events := CanvasLayer.new()
+	power_events.name = "LoadSheddingManager"
+	power_events.set_script(LOAD_SHEDDING_SCRIPT)
+	add_child(power_events)
 	_spawn_player()
 	_spawn_pedestrians()
 	_spawn_traffic()
@@ -93,6 +98,15 @@ func _add_streetlight(pos: Vector3) -> void:
 	_add_box(Vector3(0.18, 5.2, 0.18), pos + Vector3(0, 2.6, 0), Color(0.12, 0.13, 0.14))
 	_add_box(Vector3(1.1, 0.16, 0.18), pos + Vector3(0.45, 5.1, 0), Color(0.12, 0.13, 0.14))
 	_add_box(Vector3(0.45, 0.16, 0.45), pos + Vector3(0.9, 5.0, 0), Color(0.92, 0.78, 0.48), false)
+	var lamp := OmniLight3D.new()
+	lamp.name = "StreetLampLight"
+	lamp.position = pos + Vector3(0.9, 4.85, 0)
+	lamp.light_color = Color(1.0, 0.78, 0.48)
+	lamp.light_energy = 1.15
+	lamp.omni_range = 11.0
+	lamp.visible = false
+	lamp.add_to_group("city_power_lights")
+	add_child(lamp)
 
 func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
