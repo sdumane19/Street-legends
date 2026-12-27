@@ -109,3 +109,9 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - When the tank reaches 0%, the engine no longer accelerates until fuel is added.
 - Add 25% fuel for $75 or fill the tank, paying $3 per percentage point needed.
 - Use F on PC or the Android FUEL STOP button near the pump while inside the car.
+
+
+### City police patrols
+- Two fictional police patrol cars circulate along the outer district roads as ambient traffic.
+- Patrol vehicles have alternating roof lights and obey the traffic signal system through the shared traffic-car controller.
+- This is ambient city-life activity; there is no player pursuit or real-world evasion mechanic.
