@@ -8,6 +8,7 @@ signal clothing_shop_tapped
 signal home_tapped
 signal workshop_tapped
 signal repair_tapped
+signal refuel_tapped
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -142,6 +143,19 @@ func _build_touch_controls(root: Control) -> void:
 	repair_button.add_theme_font_size_override("font_size", 12)
 	repair_button.pressed.connect(func(): repair_tapped.emit())
 	root.add_child(repair_button)
+	var fuel_button := Button.new()
+	fuel_button.text = "FUEL STOP"
+	fuel_button.anchor_left = 0.5
+	fuel_button.anchor_right = 0.5
+	fuel_button.anchor_top = 1.0
+	fuel_button.anchor_bottom = 1.0
+	fuel_button.offset_left = -92
+	fuel_button.offset_right = 92
+	fuel_button.offset_top = -544
+	fuel_button.offset_bottom = -488
+	fuel_button.add_theme_font_size_override("font_size", 12)
+	fuel_button.pressed.connect(func(): refuel_tapped.emit())
+	root.add_child(fuel_button)
 	var workshop_button := Button.new()
 	workshop_button.text = "PERFORMANCE WORKSHOP"
 	workshop_button.anchor_left = 0.5
