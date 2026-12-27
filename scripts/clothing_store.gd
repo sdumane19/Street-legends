@@ -26,12 +26,13 @@ func _ready() -> void:
 	_load_inventory()
 	_build_storefront()
 	_build_ui()
+	_apply_saved_outfit()
 	if _controls != null and _controls.has_signal("clothing_shop_tapped"):
 		_controls.clothing_shop_tapped.connect(_toggle_shop)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
-		if global_position.distance_to(_actor_position()) < 7.0:
+		if SHOP_POSITION.distance_to(_actor_position()) < 7.0:
 			_toggle_shop()
 
 func _actor_position() -> Vector3:
@@ -218,3 +219,8 @@ func _save_worn_outfit() -> void:
 	config.set_value("wardrobe","owned",_owned)
 	config.set_value("wardrobe","selected",_selected)
 	config.save("user://outlaw_clothing.cfg")
+
+func _apply_saved_outfit() -> void:
+	var item: Dictionary = ITEMS[_selected]
+	if _player != null and _player.has_method("set_character_appearance"):
+		_player.call("set_character_appearance",item["color"],Color(0.43,0.25,0.17),0,0)
