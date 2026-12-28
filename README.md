@@ -313,8 +313,8 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - **Threads:** purchase Street Tee ($120), City Hoodie ($240) or Premium Jacket ($390).
 - **City Cuts:** purchase Fresh Cut ($65), Style Update ($95) or Premium Cut ($140).
 - Purchases deduct money from the existing CityJobs wallet and save purchase counts locally in `user://outlaw_shop_purchases.cfg`.
-- Shop menus show the current wallet balance and explain when the player needs more cash.
-
-**Important scope note:** These are first-pass purchase menus. Items are recorded as purchases; snack effects, clothing appearance changes, and barber appearance changes are not yet implemented. Store interiors are not yet enterable.
+- Threads purchases now apply and save a matching character outfit: Street Tee uses City Athletic, City Hoodie uses Sunset Hoodie, and Premium Jacket uses Golden Hour.
+- City Cuts purchases now apply and save the matching hairstyle: Fresh Cut (Low Fade), Style Update (Curl Top) and Premium Cut (Buzz Cut).
+- Shop menus show the current wallet balance and explain when the player needs more cash. Corner Mart purchases are still recorded only; consumable effects are not implemented yet. Store interiors are not yet enterable.
 
 **QA note:** The shop interaction script is integrated into the world loader and uses the existing CityJobs wallet. GitHub changes are checked by re-fetching files; Godot runtime testing remains pending. Proximity, UI layout, wallet persistence and Android interaction still need in-engine QA.
