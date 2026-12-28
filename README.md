@@ -306,3 +306,15 @@ These systems are procedural additions to the existing city. Godot runtime testi
 **Controls:** Z = left indicator; X = right indicator; V = hazard flashers. Android LEFT SIGNAL and SIGNAL RIGHT buttons control turn indicators.
 
 **QA note:** The vehicle lighting and storefront scripts are committed and integrated. Repository file retrieval has been checked. Godot runtime testing is still pending, including indicator blink timing, Android button layout, lamp visibility, and storefront placement. The new storefronts are exterior scenery, not yet enterable shops.
+
+
+## Interactive commercial district
+- **Corner Mart:** approach the store and press E or Android INTERACT to open a purchase menu for City Snack ($15), Water Bottle ($10) or Travel Pack ($45).
+- **Threads:** purchase Street Tee ($120), City Hoodie ($240) or Premium Jacket ($390).
+- **City Cuts:** purchase Fresh Cut ($65), Style Update ($95) or Premium Cut ($140).
+- Purchases deduct money from the existing CityJobs wallet and save purchase counts locally in `user://outlaw_shop_purchases.cfg`.
+- Shop menus show the current wallet balance and explain when the player needs more cash.
+
+**Important scope note:** These are first-pass purchase menus. Items are recorded as purchases; snack effects, clothing appearance changes, and barber appearance changes are not yet implemented. Store interiors are not yet enterable.
+
+**QA note:** The shop interaction script is integrated into the world loader and uses the existing CityJobs wallet. GitHub changes are checked by re-fetching files; Godot runtime testing remains pending. Proximity, UI layout, wallet persistence and Android interaction still need in-engine QA.
