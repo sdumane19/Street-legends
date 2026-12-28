@@ -21,6 +21,20 @@ const JOBS: Array[Dictionary] = [
 		"destination": Vector3(0, 0.2, 60),
 		"reward": 275,
 		"detail": "Collect the park supplies and bring them to the community centre."
+	},
+	{
+		"name": "AIRPORT SHUTTLE",
+		"station": Vector3(76, 0.2, 28),
+		"destination": Vector3(92, 0.2, -76),
+		"reward": 650,
+		"detail": "Take the shuttle assignment from East Market to the airport terminal."
+	},
+	{
+		"name": "NORTHSIDE DELIVERY",
+		"station": Vector3(-92, 0.2, 42),
+		"destination": Vector3(-150, 0.2, 0),
+		"reward": 425,
+		"detail": "Deliver a community supply package to Northside Park."
 	}
 ]
 
