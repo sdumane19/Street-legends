@@ -48,6 +48,11 @@ var _reverse_lights: Array[MeshInstance3D] = []
 var _indicator_mode := 0
 var _indicator_clock := 0.0
 var _steering_wheel: Node3D
+var _door_pivots: Array[Node3D] = []
+var _door_action: int = 0
+var _door_progress: float = 0.0
+var _door_duration: float = 0.42
+var _door_open_angle: float = deg_to_rad(58.0)
 
 func _ready() -> void:
 	add_to_group("player_vehicle")
@@ -63,6 +68,7 @@ func _ready() -> void:
 		if mobile_controls.has_signal("camera_tapped"):
 			mobile_controls.camera_tapped.connect(_cycle_camera_mode)
 	_build_vehicle()
+	_build_doors()
 	_build_interior()
 	_build_damage_visuals()
 	_build_headlights()
@@ -358,40 +364,116 @@ func _cycle_camera_mode() -> void:
 	camera.current = true
 	print("Driving camera: ", camera_mode_names[camera_mode])
 
+func _build_doors() -> void:
+	# Hinged front doors with simple window panels; both animate around their front edges.
+	for side in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.name = "LeftDoorHinge" if side < 0.0 else "RightDoorHinge"
+		hinge.position = Vector3(side * 0.91, 1.08, -0.58)
+		visual_root.add_child(hinge)
+		var panel := MeshInstance3D.new()
+		var panel_mesh := BoxMesh.new()
+		panel_mesh.size = Vector3(0.075, 0.58, 0.94)
+		panel.mesh = panel_mesh
+		panel.position = Vector3(side * 0.035, -0.12, 0.46)
+		var panel_material := StandardMaterial3D.new()
+		panel_material.albedo_color = Color(0.72, 0.055, 0.035)
+		panel_material.metallic = 0.3
+		panel.material_override = panel_material
+		hinge.add_child(panel)
+		var window := MeshInstance3D.new()
+		var window_mesh := BoxMesh.new()
+		window_mesh.size = Vector3(0.045, 0.30, 0.86)
+		window.mesh = window_mesh
+		window.position = Vector3(side * 0.025, 0.27, 0.46)
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = Color(0.08, 0.15, 0.19, 0.72)
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.roughness = 0.18
+		window.material_override = glass
+		hinge.add_child(window)
+		_door_pivots.append(hinge)
+
+func _set_doors_open(open: bool) -> void:
+	for index in range(_door_pivots.size()):
+		var side := -1.0 if index == 0 else 1.0
+		_door_pivots[index].rotation.y = side * (_door_open_angle if open else 0.0)
+
+func _start_door_action(action: int) -> void:
+	_door_action = action
+	_door_progress = 0.0
+
+func _finish_enter_vehicle() -> void:
+	if driver == null:
+		_door_action = 0
+		return
+	driver.visible = false
+	driver.set_collision_layer_value(1, false)
+	driver.set_collision_mask_value(1, false)
+	driver.call("set_driving_mode", true)
+	driving = true
+	camera_mode = 0
+	camera_pivot.position = Vector3(0.0, 2.1, 0.0)
+	camera_spring.spring_length = 7.0
+	camera_pivot.rotation = Vector3(_look_pitch, 0.0, 0.0)
+	camera.current = true
+	_start_door_action(2)
+
+func _finish_exit_vehicle() -> void:
+	if driver != null:
+		driver.global_position = global_position + global_transform.basis.x * -2.2 + Vector3.UP * 0.2
+		driver.visible = true
+		driver.set_collision_layer_value(1, true)
+		driver.set_collision_mask_value(1, true)
+		driver.call("set_driving_mode", false)
+	camera.current = false
+	camera_mode = 0
+	camera_pivot.position = Vector3(0.0, 2.1, 0.0)
+	camera_spring.spring_length = 7.0
+	speed = 0.0
+	velocity = Vector3.ZERO
+	_start_door_action(4)
+
 func _toggle_vehicle() -> void:
+	if _door_action != 0:
+		return
 	if driving:
 		_exit_vehicle()
 	elif driver != null and global_position.distance_to(driver.global_position) < 3.5:
 		_enter_vehicle()
 
 func _enter_vehicle() -> void:
-	driving = true
-	driver.call("set_driving_mode", true)
-	driver.visible = false
-	driver.set_collision_layer_value(1, false)
-	driver.set_collision_mask_value(1, false)
-	camera_mode = 0
-	camera_pivot.position = Vector3(0.0, 2.1, 0.0)
-	camera_spring.spring_length = 7.0
-	camera_pivot.rotation = Vector3(_look_pitch, 0.0, 0.0)
-	camera.current = true
+	if driver == null:
+		return
+	_set_doors_open(false)
+	_start_door_action(1)
 
 func _exit_vehicle() -> void:
+	if absf(speed) > 0.5:
+		return
 	driving = false
-	camera.current = false
-	camera_mode = 0
-	camera_pivot.position = Vector3(0.0, 2.1, 0.0)
-	camera_spring.spring_length = 7.0
-	if driver != null:
-		driver.global_position = global_position + global_transform.basis.x * 2.2 + Vector3.UP * 0.2
-		driver.visible = true
-		driver.set_collision_layer_value(1, true)
-		driver.set_collision_mask_value(1, true)
-		driver.call("set_driving_mode", false)
-	speed = 0.0
-	velocity = Vector3.ZERO
+	_start_door_action(3)
 
 func _process(delta: float) -> void:
+	if _door_action != 0:
+		_door_progress = minf(1.0, _door_progress + delta / _door_duration)
+		var eased := _door_progress * _door_progress * (3.0 - 2.0 * _door_progress)
+		var opening := _door_action == 1 or _door_action == 3
+		for index in range(_door_pivots.size()):
+			var side := -1.0 if index == 0 else 1.0
+			_door_pivots[index].rotation.y = side * _door_open_angle * (eased if opening else 1.0 - eased)
+		if _door_progress >= 1.0:
+			match _door_action:
+				1:
+					_finish_enter_vehicle()
+				2:
+					_set_doors_open(false)
+					_door_action = 0
+				3:
+					_finish_exit_vehicle()
+				4:
+					_set_doors_open(false)
+					_door_action = 0
 	if _indicator_mode == 0:
 		return
 	_indicator_clock += delta
