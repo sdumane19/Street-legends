@@ -1,6 +1,7 @@
 extends Node3D
 
 const BOARD_POSITION := Vector3(-4.0, 0.0, 18.0)
+const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
 const MISSIONS: Array[Dictionary] = [
 	{"title":"A NEW START","brief":"Meet the community coordinator at the park.","objective":"Reach the park-side meeting point.","destination":Vector3(60.0, 0.2, 0.0),"reward":300,"intro":[["THANDI MOKOENA","Welcome to the district. I coordinate projects that bring our neighbourhood together."],["THANDI MOKOENA","We have a community event coming up. Meet me at the park and I will explain the plan."]],"outro":[["THANDI MOKOENA","You made it! The community can count on people who show up."]] },
 	{"title":"HELPING HANDS","brief":"Deliver a community support package to City Hospital reception.","objective":"Bring the package to City Hospital.","destination":Vector3(63.0, 0.2, 25.0),"reward":450,"intro":[["KABELO DLAMINI","I am Kabelo, the hospital community liaison. We have a support package ready for reception."],["KABELO DLAMINI","Please take it to the hospital team. They are expecting the delivery."]],"outro":[["KABELO DLAMINI","Delivery received. Thank you for helping the hospital team and our neighbours."]] },
@@ -34,6 +35,7 @@ func _ready() -> void:
 		_controls.interact_tapped.connect(_interact)
 	_load_progress()
 	_build_mission_board()
+	_spawn_story_contacts()
 	_build_hud()
 	_update_hud()
 
@@ -59,6 +61,21 @@ func _build_mission_board() -> void:
 	post.position = BOARD_POSITION + Vector3(0, 0.65, 0)
 	post.material_override = _material(Color(0.22, 0.24, 0.27))
 	add_child(post)
+
+
+func _spawn_story_contacts() -> void:
+	var contacts := [
+		{"name": "Thandi Mokoena", "position": Vector3(-7.0, 0.15, 18.0)},
+		{"name": "Kabelo Dlamini", "position": Vector3(66.0, 0.15, 24.0)},
+		{"name": "Zola Naidoo", "position": Vector3(3.0, 0.15, 63.0)}
+	]
+	for contact in contacts:
+		var character := Node3D.new()
+		character.name = str(contact["name"])
+		character.set_script(PEDESTRIAN_SCRIPT)
+		add_child(character)
+		var contact_position: Vector3 = contact["position"]
+		character.call("setup", contact_position, contact_position, 0.0)
 
 func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
