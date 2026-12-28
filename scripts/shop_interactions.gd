@@ -80,7 +80,7 @@ func _nearest_shop() -> int:
 	var nearest := -1
 	var best := 5.0
 	for i in range(SHOPS.size()):
-		var distance := _actor_position().distance_to(SHOPS[i].position)
+		var distance := _actor_position().distance_to(SHOPS[i]["position"])
 		if distance < best:
 			best = distance
 			nearest = i
@@ -111,11 +111,11 @@ func _interact() -> void:
 		return
 	_active_shop = index
 	var heading := _panel.find_child("ShopHeading",true,false) as Label
-	heading.text = str(SHOPS[index].name)+"  /  SHOP"
-	var items: Array = SHOPS[index].items
+	heading.text = str(SHOPS[index]["name"])+"  /  SHOP"
+	var items: Array = SHOPS[index]["items"]
 	for i in range(3):
 		var button := _panel.find_child("Item"+str(i),true,false) as Button
-		button.text = str(items[i].name)+"  •  $"+str(items[i].price)
+		button.text = str(items[i]["name"])+"  •  $"+str(items[i]["price"])
 	_panel.visible = true
 
 func _buy(index: int) -> void:
@@ -123,7 +123,7 @@ func _buy(index: int) -> void:
 		_status.text = "Wallet unavailable."
 		return
 	var item: Dictionary = SHOPS[_active_shop].items[index]
-	var price := int(item.price)
+	var price := int(item["price"])
 	if int(_jobs.cash) < price:
 		_status.text = "Not enough cash. Earn money from city jobs."
 		return
@@ -132,7 +132,7 @@ func _buy(index: int) -> void:
 	var key := str(_active_shop)+"_"+str(index)
 	_purchases[key] = int(_purchases.get(key,0))+1
 	_save_purchases()
-	_status.text = "PURCHASED  "+str(item.name)+"\nRemaining: $"+str(_jobs.cash)
+	_status.text = "PURCHASED  "+str(item["name"])+"\nRemaining: $"+str(_jobs.cash)
 
 func _load_purchases() -> void:
 	var config := ConfigFile.new()
