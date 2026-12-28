@@ -53,11 +53,9 @@ func _check_achievements() -> void:
 	var relationships := ConfigFile.new()
 	var friendship_count := 0
 	if relationships.load("user://outlaw_relationships.cfg") == OK:
-		var values: Variant = relationships.get_value("relationships","friendships",{})
-		if values is Dictionary:
-			for value in values.values():
-				if int(value) >= 1:
-					friendship_count += 1
+		for key in relationships.get_section_keys("people"):
+			if str(key).ends_with("_friendship") and int(relationships.get_value("people",key,0)) >= 1:
+				friendship_count += 1
 	if completed_jobs >= 1:
 		_unlock("first_job")
 	if story_index >= 3:
