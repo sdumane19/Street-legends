@@ -43,6 +43,8 @@ func _ready() -> void:
 		mobile_controls.interact_tapped.connect(_toggle_vehicle)
 		if mobile_controls.has_signal("customise_tapped"):
 			mobile_controls.customise_tapped.connect(_toggle_customisation)
+		if mobile_controls.has_signal("headlights_tapped"):
+			mobile_controls.headlights_tapped.connect(_toggle_headlights)
 	_build_vehicle()
 	_build_damage_visuals()
 	_build_headlights()
@@ -416,7 +418,7 @@ func _build_headlights() -> void:
 		lamp.name = "FrontHeadlight"
 		lamp.position = Vector3(side,0.96,-2.02)
 		lamp.rotation.x = deg_to_rad(-4.0)
-		lamp.spot_range = 34.0
+		lamp.range = 34.0
 		lamp.spot_angle = 34.0
 		lamp.light_energy = 1.8
 		lamp.shadow_enabled = false
