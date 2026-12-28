@@ -23,6 +23,10 @@ var front_wheels: Array[MeshInstance3D] = []
 var visual_root: Node3D
 var _last_speed: float = 0.0
 var _steering_input: float = 0.0
+var _steering_smooth: float = 0.0
+var _profile_braking: float = 24.0
+var _profile_steering: float = 1.45
+var _profile_drag: float = 5.0
 var paint_targets: Array[MeshInstance3D] = []
 var rim_targets: Array[MeshInstance3D] = []
 var rim_nodes: Array[Node3D] = []
@@ -342,7 +346,8 @@ func _physics_process(delta: float) -> void:
 	if absf(throttle) > 0.05:
 		fuel_level = maxf(0.0, fuel_level - (0.045 + absf(speed) * 0.0018) * delta)
 	steer = clamp(steer, -1.0, 1.0)
-	_steering_input = steer
+	_steering_smooth = move_toward(_steering_smooth, steer, 3.8 * delta)
+	_steering_input = _steering_smooth
 	_set_brake_lights(mobile_brake or (throttle < -0.05 and speed > 1.0))
 	_set_reverse_lights(throttle < -0.05 and speed <= 1.0)
 	if mobile_brake:
@@ -357,8 +362,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		speed = move_toward(speed, 0.0, coast_drag * delta)
 	var speed_factor := clamp(absf(speed) / 5.0, 0.0, 1.0)
+	var high_speed_steering := lerpf(1.0, 0.58, clampf((absf(speed) - 10.0) / 24.0, 0.0, 1.0))
 	if absf(speed) > 0.15:
-		rotation.y -= steer * steering_rate * speed_factor * signf(speed) * delta
+		rotation.y -= _steering_input * steering_rate * high_speed_steering * speed_factor * signf(speed) * delta
 	var forward := -global_transform.basis.z
 	velocity.x = forward.x * speed
 	velocity.z = forward.z * speed
@@ -435,6 +441,10 @@ func set_vehicle_profile(profile: Dictionary) -> void:
 	max_speed = float(profile.get("top_speed", 25.0))
 	acceleration = float(profile.get("acceleration", 16.0))
 	reverse_speed = float(profile.get("reverse_speed", 9.0))
+	reverse_acceleration = float(profile.get("reverse_acceleration", 9.0))
+	braking = float(profile.get("braking", 24.0))
+	steering_rate = float(profile.get("steering", 1.45))
+	coast_drag = float(profile.get("coast_drag", 5.0))
 	var paint: Color = profile.get("paint", Color(0.72, 0.055, 0.035))
 	for target in paint_targets:
 		var material := target.material_override as StandardMaterial3D
