@@ -25,6 +25,7 @@ var _left_leg_pivot: Node3D
 var _right_leg_pivot: Node3D
 var _clothing_visuals: Array[MeshInstance3D] = []
 var _animation_clock: float = 0.0
+var _emote_lock: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -174,20 +175,19 @@ func _apply_look(relative: Vector2, sensitivity: float) -> void:
 
 func _process(delta: float) -> void:
 	_animation_clock += delta
+	_emote_lock = maxf(0.0, _emote_lock - delta)
 	var movement_speed := Vector2(velocity.x, velocity.z).length()
 	var swing := 0.0
 	if is_on_floor() and movement_speed > 0.35:
 		swing = sin(_animation_clock * minf(movement_speed * 1.8, 14.0)) * 0.48
 	else:
 		swing = sin(_animation_clock * 2.0) * 0.025
-	if _left_arm_pivot != null:
-		_left_arm_pivot.rotation.x = swing
-	if _right_arm_pivot != null:
-		_right_arm_pivot.rotation.x = -swing
-	if _left_leg_pivot != null:
-		_left_leg_pivot.rotation.x = -swing
-	if _right_leg_pivot != null:
-		_right_leg_pivot.rotation.x = swing
+	if _emote_lock <= 0.0:
+		if _animated_limbs.size() >= 4:
+			_animated_limbs[0].rotation.x = swing
+			_animated_limbs[2].rotation.x = -swing
+			_animated_limbs[1].rotation.x = -swing
+			_animated_limbs[3].rotation.x = swing
 
 func _physics_process(delta: float) -> void:
 	var input_dir := Vector2.ZERO
@@ -213,6 +213,27 @@ func _physics_process(delta: float) -> void:
 	for i in range(_animated_limbs.size()):
 		var swing := sin(_walk_phase + (PI if i % 2 == 0 else 0.0)) * 0.42 if horizontal_speed > 0.25 else 0.0
 		_animated_limbs[i].rotation.x = swing
+
+func play_emote(emote: String) -> void:
+	if _animated_limbs.size() < 4:
+		return
+	_emote_lock = 1.35
+	var left_arm: Node3D = _animated_limbs[0]
+	var right_arm: Node3D = _animated_limbs[2]
+	left_arm.rotation = Vector3.ZERO
+	right_arm.rotation = Vector3.ZERO
+	if emote == "CHEER":
+		left_arm.rotation.x = -2.2
+		right_arm.rotation.x = -2.2
+	elif emote == "THUMBS UP":
+		right_arm.rotation.x = -1.6
+		right_arm.rotation.z = -0.35
+	else:
+		right_arm.rotation.x = -1.0
+		right_arm.rotation.z = -0.8
+	var tween := create_tween()
+	tween.tween_property(left_arm, "rotation", Vector3.ZERO, 0.55)
+	tween.parallel().tween_property(right_arm, "rotation", Vector3.ZERO, 0.75)
 
 func set_character_appearance(outfit_color: Color, skin_color: Color, hair_style: int, accessory_style: int) -> void:
 	var body := get_node_or_null("CharacterVisual") as MeshInstance3D
