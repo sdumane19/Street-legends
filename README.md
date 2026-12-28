@@ -326,3 +326,11 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - The passenger is removed from the pickup point after boarding; the destination marker and HUD switch to the drop-off stage.
 - Payment is awarded only after reaching the drop-off point and interacting. The taxi job reward remains $500.
 - This is a lightweight passenger-job prototype; passenger seating inside vehicle models and runtime testing remain future work.
+
+
+### Vehicle collection and driving feel update
+- Downtown Motors now offers five fictional vehicle setups: City Hatch, Street Sport, Grand Tourer, Northstar SUV and Rally RS.
+- Each purchasable setup has its own price, paint, acceleration, top speed, reverse response, braking, steering and coasting characteristics.
+- Vehicle steering input is smoothed, and steering sensitivity reduces as speed rises to make high-speed cornering more controlled.
+- Vehicle profiles apply their handling values when selected from the dealership; ownership and active selection continue to save locally.
+- These are distinct handling profiles on the current shared procedural starter-car mesh, not five separate detailed 3D vehicle models. Runtime testing in Godot remains pending.
