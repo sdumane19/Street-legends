@@ -318,3 +318,11 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - Shop menus show the current wallet balance and explain when the player needs more cash. Corner Mart purchases are still recorded only; consumable effects are not implemented yet. Store interiors are not yet enterable.
 
 **QA note:** The shop interaction script is integrated into the world loader and uses the existing CityJobs wallet. GitHub changes are checked by re-fetching files; Godot runtime testing remains pending. Proximity, UI layout, wallet persistence and Android interaction still need in-engine QA.
+
+
+### Taxi passenger pickup and drop-off
+- City Taxi now spawns a visible fictional passenger at a dedicated pickup point after the job is accepted.
+- The player must reach the passenger and interact before the drop-off destination becomes active.
+- The passenger is removed from the pickup point after boarding; the destination marker and HUD switch to the drop-off stage.
+- Payment is awarded only after reaching the drop-off point and interacting. The taxi job reward remains $500.
+- This is a lightweight passenger-job prototype; passenger seating inside vehicle models and runtime testing remain future work.
