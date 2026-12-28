@@ -4,7 +4,8 @@ const OUTFITS: Array[Dictionary] = [
 	{"name": "MIDNIGHT STREET", "color": Color(0.055, 0.065, 0.085)},
 	{"name": "CITY ATHLETIC", "color": Color(0.12, 0.28, 0.62)},
 	{"name": "PARK CREW", "color": Color(0.12, 0.38, 0.24)},
-	{"name": "SUNSET HOODIE", "color": Color(0.52, 0.12, 0.08)}
+	{"name": "SUNSET HOODIE", "color": Color(0.52, 0.12, 0.08)},
+	{"name": "GOLDEN HOUR", "color": Color(0.72, 0.48, 0.12)}
 ]
 const SKIN_TONES: Array[Color] = [
 	Color(0.96, 0.72, 0.55), Color(0.72, 0.43, 0.29), Color(0.43, 0.25, 0.17), Color(0.24, 0.13, 0.09)
@@ -135,6 +136,16 @@ func _apply_look() -> void:
 		_player.call("set_character_appearance", OUTFITS[_outfit_index]["color"], SKIN_TONES[_skin_index], _hair_index, _accessory_index)
 	if _status != null:
 		_status.text = _outfit_name() + "  •  " + _hair_name() + "  •  " + _accessory_name()
+
+func apply_shop_outfit(index: int) -> void:
+	_outfit_index = clampi(index, 0, OUTFITS.size() - 1)
+	_apply_look()
+	_save_character()
+
+func apply_shop_haircut(index: int) -> void:
+	_hair_index = clampi(index, 0, HAIRSTYLES.size() - 1)
+	_apply_look()
+	_save_character()
 
 func _save_character() -> void:
 	var config := ConfigFile.new()
