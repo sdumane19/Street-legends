@@ -341,3 +341,10 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - Expanded the driving HUD into a driver display with live speed, fuel, vehicle condition, a simulated gear indicator and estimated engine RPM bar.
 - Cabin geometry is a lightweight visual prototype inside the existing shared car mesh; it is not a fully modelled or animated interior, and no first-person cockpit camera is included yet.
 - Godot runtime testing remains pending.
+
+
+### Driving camera options
+- Added three prototype driving views: **CHASE** (the existing follow camera), **HOOD** (a close forward-facing view) and **COCKPIT** (a first-person-style view positioned inside the current procedural cabin).
+- Press **B** while driving to cycle views; Android players can use the **CAMERA / VIEW** touch button. The camera returns to the chase view when exiting and re-entering the vehicle.
+- The cockpit view is a camera-placement prototype using the existing simple cabin geometry; detailed interior assets, mirrors, animated instruments and runtime camera tuning remain future work.
+- GitHub file retrieval can verify the committed code, but Godot runtime testing has not yet been performed.
