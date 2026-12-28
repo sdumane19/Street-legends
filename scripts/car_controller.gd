@@ -49,6 +49,8 @@ func _ready() -> void:
 			mobile_controls.customise_tapped.connect(_toggle_customisation)
 		if mobile_controls.has_signal("headlights_tapped"):
 			mobile_controls.headlights_tapped.connect(_toggle_headlights)
+		if mobile_controls.has_signal("indicator_tapped"):
+			mobile_controls.indicator_tapped.connect(_set_indicator)
 	_build_vehicle()
 	_build_damage_visuals()
 	_build_headlights()
@@ -273,6 +275,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_indicator(-1)
 		elif event.keycode == KEY_X:
 			_set_indicator(1)
+		elif event.keycode == KEY_V:
+			_toggle_hazard_lights()
 	elif driving and event is InputEventScreenTouch:
 		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
 			_touch_look_index = event.index
