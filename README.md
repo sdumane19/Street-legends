@@ -357,3 +357,10 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - Camera mode resets to the chase view when entering or leaving a vehicle; the driving HUD remains available.
 - The cockpit view uses the current simple procedural cabin geometry. It is a camera prototype, not a finished first-person interior or animated driver experience.
 - GitHub files were re-fetched to verify the camera-mode logic and mobile button wiring. Godot runtime testing remains pending; camera clipping, visibility through the windshield, touch-look behaviour and mobile layout need in-engine QA.
+
+### Animated vehicle door entry and exit
+- Added separate hinged front-door panels and window sections to the starter vehicle.
+- Entering the car now opens the driver-side door, transitions the character into the cabin, activates the driving camera, then closes the door.
+- Exiting is allowed while the vehicle is nearly stopped; the door opens, the character appears beside the vehicle, and the door closes.
+- Keyboard **E** and the Android **INTERACT / CAR** button use the same transition. Repeated interaction is ignored while a door animation is in progress.
+- This is a lightweight procedural animation prototype. Character walking-to-door motion, detailed door handles/hinges and collision-aware door clearance remain future polish. Godot runtime testing remains pending.
