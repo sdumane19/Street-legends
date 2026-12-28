@@ -47,6 +47,10 @@ const MINIMAP_HUD_SCRIPT = preload("res://scripts/minimap_hud.gd")
 const VEHICLE_DASHBOARD_SCRIPT = preload("res://scripts/vehicle_dashboard.gd")
 const TRANSPORT_HUBS_SCRIPT = preload("res://scripts/transport_hubs.gd")
 const MARKET_STALLS_SCRIPT = preload("res://scripts/market_stalls.gd")
+const STREET_FURNITURE_SCRIPT = preload("res://scripts/street_furniture.gd")
+const BUS_SHELTERS_SCRIPT = preload("res://scripts/bus_shelters.gd")
+const CITY_BILLBOARDS_SCRIPT = preload("res://scripts/city_billboards.gd")
+const CROSSWALKS_SCRIPT = preload("res://scripts/crosswalks.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -102,6 +106,10 @@ func _ready() -> void:
 	_spawn_vehicle_dashboard()
 	_spawn_transport_hubs()
 	_spawn_market_stalls()
+	_spawn_street_furniture()
+	_spawn_bus_shelters()
+	_spawn_city_billboards()
+	_spawn_crosswalks()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -635,3 +643,27 @@ func _spawn_market_stalls() -> void:
 	market.name = "StreetMarket"
 	market.set_script(MARKET_STALLS_SCRIPT)
 	add_child(market)
+
+func _spawn_street_furniture() -> void:
+	var furniture := Node3D.new()
+	furniture.name = "StreetFurniture"
+	furniture.set_script(STREET_FURNITURE_SCRIPT)
+	add_child(furniture)
+
+func _spawn_bus_shelters() -> void:
+	var shelters := Node3D.new()
+	shelters.name = "CityBusShelters"
+	shelters.set_script(BUS_SHELTERS_SCRIPT)
+	add_child(shelters)
+
+func _spawn_city_billboards() -> void:
+	var boards := Node3D.new()
+	boards.name = "CityBillboards"
+	boards.set_script(CITY_BILLBOARDS_SCRIPT)
+	add_child(boards)
+
+func _spawn_crosswalks() -> void:
+	var crossings := Node3D.new()
+	crossings.name = "PedestrianCrossings"
+	crossings.set_script(CROSSWALKS_SCRIPT)
+	add_child(crossings)
