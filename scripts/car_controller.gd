@@ -44,6 +44,7 @@ var _indicator_lights: Array[MeshInstance3D] = []
 var _reverse_lights: Array[MeshInstance3D] = []
 var _indicator_mode := 0
 var _indicator_clock := 0.0
+var _steering_wheel: Node3D
 
 func _ready() -> void:
 	add_to_group("player_vehicle")
@@ -57,6 +58,7 @@ func _ready() -> void:
 		if mobile_controls.has_signal("indicator_tapped"):
 			mobile_controls.indicator_tapped.connect(_set_indicator)
 	_build_vehicle()
+	_build_interior()
 	_build_damage_visuals()
 	_build_headlights()
 	_build_brake_lights()
@@ -147,6 +149,42 @@ func _build_vehicle() -> void:
 			rim_targets.append(rim_face)
 			if z < 0.0:
 				front_wheels.append(wheel)
+
+func _build_interior() -> void:
+	# Simple visible cabin details, positioned inside the existing window volume.
+	_add_visual_box(Vector3(1.48, 0.10, 1.72), Vector3(0.0, 1.12, -0.12), Color(0.045, 0.052, 0.06))
+	for side in [-0.48, 0.48]:
+		_add_visual_box(Vector3(0.56, 0.72, 0.62), Vector3(side, 1.12, 0.62), Color(0.075, 0.085, 0.095))
+		_add_visual_box(Vector3(0.56, 0.20, 0.58), Vector3(side, 0.78, -0.55), Color(0.09, 0.10, 0.11))
+	_add_visual_box(Vector3(1.42, 0.18, 0.34), Vector3(0.0, 1.18, -0.91), Color(0.055, 0.062, 0.07))
+	var screen := _add_visual_box(Vector3(0.38, 0.22, 0.035), Vector3(0.0, 1.31, -1.075), Color(0.015, 0.12, 0.15))
+	var screen_material := screen.material_override as StandardMaterial3D
+	if screen_material != null:
+		screen_material.emission_enabled = true
+		screen_material.emission = Color(0.02, 0.65, 0.78)
+		screen_material.emission_energy_multiplier = 0.65
+	_add_visual_box(Vector3(0.22, 0.12, 0.34), Vector3(0.0, 0.91, 0.0), Color(0.035, 0.04, 0.045))
+	_steering_wheel = Node3D.new()
+	_steering_wheel.name = "CabinSteeringWheel"
+	_steering_wheel.position = Vector3(-0.48, 1.30, -0.80)
+	_steering_wheel.rotation.x = deg_to_rad(24.0)
+	visual_root.add_child(_steering_wheel)
+	var ring := MeshInstance3D.new()
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.13
+	ring_mesh.outer_radius = 0.17
+	ring.mesh = ring_mesh
+	var wheel_material := StandardMaterial3D.new()
+	wheel_material.albedo_color = Color(0.025, 0.028, 0.032)
+	wheel_material.metallic = 0.35
+	ring.material_override = wheel_material
+	_steering_wheel.add_child(ring)
+	var spoke := MeshInstance3D.new()
+	var spoke_mesh := BoxMesh.new()
+	spoke_mesh.size = Vector3(0.045, 0.27, 0.045)
+	spoke.mesh = spoke_mesh
+	spoke.material_override = wheel_material
+	_steering_wheel.add_child(spoke)
 
 func _add_visual_box(box_size: Vector3, local_position: Vector3, color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
@@ -397,6 +435,8 @@ func _physics_process(delta: float) -> void:
 	visual_root.rotation.x = lerpf(visual_root.rotation.x, target_pitch, 5.0 * delta)
 	visual_root.rotation.z = lerpf(visual_root.rotation.z, target_roll, 4.0 * delta)
 
+	if _steering_wheel != null:
+		_steering_wheel.rotation.z = lerpf(_steering_wheel.rotation.z, -_steering_input * 0.62, 9.0 * delta)
 	for wheel in wheel_nodes:
 		wheel.rotate_x(-speed * delta / 0.39)
 	for rim in rim_nodes:
