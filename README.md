@@ -348,3 +348,12 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - Press **B** while driving to cycle views; Android players can use the **CAMERA / VIEW** touch button. The camera returns to the chase view when exiting and re-entering the vehicle.
 - The cockpit view is a camera-placement prototype using the existing simple cabin geometry; detailed interior assets, mirrors, animated instruments and runtime camera tuning remain future work.
 - GitHub file retrieval can verify the committed code, but Godot runtime testing has not yet been performed.
+
+
+### Three-mode driving camera update
+- Added three selectable vehicle views: third-person chase, close hood view and a prototype cockpit view positioned near the driver's seat.
+- Keyboard **B** cycles the driving camera modes while inside a vehicle.
+- Android HUD includes a **CAMERA / VIEW** button that cycles the same modes.
+- Camera mode resets to the chase view when entering or leaving a vehicle; the driving HUD remains available.
+- The cockpit view uses the current simple procedural cabin geometry. It is a camera prototype, not a finished first-person interior or animated driver experience.
+- GitHub files were re-fetched to verify the camera-mode logic and mobile button wiring. Godot runtime testing remains pending; camera clipping, visibility through the windshield, touch-look behaviour and mobile layout need in-engine QA.
