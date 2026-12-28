@@ -10,6 +10,7 @@ var _car: Node3D
 var _jobs: Node
 var _markers: Array[MeshInstance3D] = []
 var _active_index := -1
+var _completed: Array[int] = []
 var _hud: Label
 var _prompt: Label
 var _message_time := 0.0
@@ -99,6 +100,8 @@ func _nearest_activity() -> int:
 	var best := -1
 	var best_distance := 5.0
 	for i in range(ACTIVITIES.size()):
+		if _completed.has(i):
+			continue
 		var distance := _actor_position().distance_to(ACTIVITIES[i]["position"])
 		if distance < best_distance:
 			best = i
@@ -121,5 +124,6 @@ func _interact() -> void:
 		if _jobs.has_method("_save_profile"):
 			_jobs.call("_save_profile")
 	_markers[index].visible = false
+	_completed.append(index)
 	_message_time = 6.0
 	_active_index = -1
