@@ -210,9 +210,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	_walk_phase += delta * (9.0 if sprinting else 6.0)
-	for i in range(_animated_limbs.size()):
-		var swing := sin(_walk_phase + (PI if i % 2 == 0 else 0.0)) * 0.42 if horizontal_speed > 0.25 else 0.0
-		_animated_limbs[i].rotation.x = swing
+	if _emote_lock <= 0.0:
+		for i in range(_animated_limbs.size()):
+			var swing := sin(_walk_phase + (PI if i % 2 == 0 else 0.0)) * 0.42 if horizontal_speed > 0.25 else 0.0
+			_animated_limbs[i].rotation.x = swing
 
 func play_emote(emote: String) -> void:
 	if _animated_limbs.size() < 4:
