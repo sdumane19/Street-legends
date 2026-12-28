@@ -56,4 +56,11 @@ func _process(_delta: float) -> void:
 	var speed := absf(float(_car.get("speed"))) * 3.6
 	var fuel := float(_car.get("fuel_level"))
 	var condition := float(_car.get("vehicle_condition"))
-	_stats.text = "VEHICLE  •  LIVE\n%03d KM/H\nFUEL  %d%%   CONDITION  %d%%" % [int(speed),int(fuel),int(condition)]
+	var raw_speed := float(_car.get("speed"))
+	var top_speed := maxf(float(_car.get("max_speed")), 1.0)
+	var rpm := 850.0 + clampf(absf(raw_speed) / top_speed, 0.0, 1.0) * 5900.0
+	var gear := "R" if raw_speed < -0.2 else ("N" if absf(raw_speed) <= 0.2 else str(clampi(int(absf(raw_speed) / 7.0) + 1, 1, 6)))
+	_stats.text = "%03d KM/H\\nFUEL %d%%  CONDITION %d%%" % [int(speed),int(fuel),int(condition)]
+	_gear_label.text = "GEAR  " + gear
+	_rpm_label.text = "ENGINE  %d RPM" % int(rpm)
+	_rpm_bar.value = clampf((rpm - 800.0) / 6000.0 * 100.0, 0.0, 100.0)
