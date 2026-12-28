@@ -247,3 +247,12 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - **Pause menu:** Escape opens a pause overlay with Resume, Player Profile and Quit to Desktop controls.
 
 These systems are procedural additions to the existing city. Godot runtime testing remains pending; pause/input handling, collectible positions and mobile layout need in-engine QA.
+
+
+### Locked Vision Production startup splash
+- Added a full-screen green-and-white **LOCKED VISION PRODUCTION** studio splash at application startup.
+- The emblem is drawn as original in-engine vector artwork inspired by the supplied studio mark, so no external image asset is required.
+- The splash fades in, holds briefly, then fades out to reveal the existing **THE OUTLAW: AFTER DARK** story introduction.
+- It appears on each fresh game launch; the story introduction retains its separate once-only save behaviour.
+- This is a lightweight studio ident, not a Unity engine dependency or a pre-rendered video.
+- Godot runtime testing remains pending, including mobile aspect-ratio and transition checks.
