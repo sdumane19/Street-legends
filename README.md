@@ -209,3 +209,11 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Walking pace and route direction adjust at different times of day, so the streets feel less static.
 - Walk near a pedestrian to see their current activity alongside the conversation prompt.
 - Routines use the existing day/night clock and lightweight procedural movement to keep the feature suitable for the mobile-friendly foundation.
+
+
+### City story missions
+- Added a persistent three-chapter city story with an in-world mission board, objective HUD and glowing destination markers.
+- The opening chapter asks the player to meet a community coordinator at the park, deliver a support package to City Hospital, and take event documents to Outlaw International Airport.
+- Completing chapters rewards in-game cash through the existing city wallet; mission progress and the active objective are saved locally in `user://outlaw_story.cfg`.
+- Start or resume the next chapter at the CITY STORY board using E or the Android INTERACT button. Reach the blue destination marker and interact to complete each chapter.
+- This first story arc focuses on community activities and safe fictional missions. Additional chapters, dialogue scenes and cinematic sequences can be added later.
