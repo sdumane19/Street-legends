@@ -11,6 +11,7 @@ signal repair_tapped
 signal refuel_tapped
 signal airport_tapped
 signal headlights_tapped
+signal indicator_tapped(direction: int)
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -105,6 +106,32 @@ func _build_touch_controls(root: Control) -> void:
 	lights_button.add_theme_font_size_override("font_size",13)
 	lights_button.pressed.connect(func(): headlights_tapped.emit())
 	root.add_child(lights_button)
+	var left_signal := Button.new()
+	left_signal.text = "◀ SIGNAL"
+	left_signal.anchor_left = 1.0
+	left_signal.anchor_right = 1.0
+	left_signal.anchor_top = 0.0
+	left_signal.anchor_bottom = 0.0
+	left_signal.offset_left = -190
+	left_signal.offset_right = -18
+	left_signal.offset_top = 198
+	left_signal.offset_bottom = 246
+	left_signal.add_theme_font_size_override("font_size",13)
+	left_signal.pressed.connect(func(): indicator_tapped.emit(-1))
+	root.add_child(left_signal)
+	var right_signal := Button.new()
+	right_signal.text = "SIGNAL ▶"
+	right_signal.anchor_left = 1.0
+	right_signal.anchor_right = 1.0
+	right_signal.anchor_top = 0.0
+	right_signal.anchor_bottom = 0.0
+	right_signal.offset_left = -190
+	right_signal.offset_right = -18
+	right_signal.offset_top = 252
+	right_signal.offset_bottom = 300
+	right_signal.add_theme_font_size_override("font_size",13)
+	right_signal.pressed.connect(func(): indicator_tapped.emit(1))
+	root.add_child(right_signal)
 	var customise_button := Button.new()
 	customise_button.text = "GARAGE / CUSTOMISE"
 	customise_button.anchor_left = 0.5
