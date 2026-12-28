@@ -35,6 +35,7 @@ var _impact_cooldown := 0.0
 var fuel_level: float = 100.0
 var headlights_on := false
 var _headlights: Array[SpotLight3D] = []
+var _brake_lights: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	add_to_group("player_vehicle")
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_build_vehicle()
 	_build_damage_visuals()
 	_build_headlights()
+	_build_brake_lights()
 	_build_camera()
 	_build_customisation_ui()
 
@@ -316,6 +318,7 @@ func _physics_process(delta: float) -> void:
 		fuel_level = maxf(0.0, fuel_level - (0.045 + absf(speed) * 0.0018) * delta)
 	steer = clamp(steer, -1.0, 1.0)
 	_steering_input = steer
+	_set_brake_lights(mobile_brake or (throttle < -0.05 and speed > 1.0))
 	if mobile_brake:
 		speed = move_toward(speed, 0.0, braking * delta)
 	elif throttle > 0.0:
@@ -430,3 +433,25 @@ func _toggle_headlights() -> void:
 	headlights_on = not headlights_on
 	for lamp in _headlights:
 		lamp.visible = headlights_on
+
+func _build_brake_lights() -> void:
+	for side in [-0.62,0.62]:
+		var lamp := MeshInstance3D.new()
+		var shape := BoxMesh.new()
+		shape.size = Vector3(0.38,0.16,0.07)
+		lamp.mesh = shape
+		lamp.position = Vector3(side,0.94,2.015)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.28,0.015,0.012)
+		material.emission_enabled = true
+		material.emission = Color(1.0,0.015,0.008)
+		material.emission_energy_multiplier = 0.15
+		lamp.material_override = material
+		visual_root.add_child(lamp)
+		_brake_lights.append(lamp)
+
+func _set_brake_lights(active: bool) -> void:
+	for lamp in _brake_lights:
+		var material := lamp.material_override as StandardMaterial3D
+		if material != null:
+			material.emission_energy_multiplier = 2.2 if active else 0.15
