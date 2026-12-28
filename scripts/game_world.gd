@@ -26,6 +26,11 @@ const JUSTICE_CENTRE_SCRIPT = preload("res://scripts/justice_centre.gd")
 const METRO_PATROL_SCRIPT = preload("res://scripts/metro_patrol_car.gd")
 const MOSHATE_SECURITY_SCRIPT = preload("res://scripts/moshate_security_car.gd")
 const DETENTION_SCRIPT = preload("res://scripts/detention_facility.gd")
+const OPENING_SEQUENCE_SCRIPT = preload("res://scripts/opening_sequence.gd")
+const CITY_EVENTS_SCRIPT = preload("res://scripts/city_events.gd")
+const SIDE_ACTIVITIES_SCRIPT = preload("res://scripts/side_activities.gd")
+const ACHIEVEMENT_MANAGER_SCRIPT = preload("res://scripts/achievement_manager.gd")
+const EMOTE_CONTROLLER_SCRIPT = preload("res://scripts/emote_controller.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -59,6 +64,11 @@ func _ready() -> void:
 	_spawn_justice_centre()
 	_spawn_city_patrols()
 	_spawn_detention_facility()
+	_spawn_side_activities()
+	_spawn_city_events()
+	_spawn_achievement_manager()
+	_spawn_emote_controller()
+	_spawn_opening_sequence()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -429,3 +439,33 @@ func _spawn_story_missions() -> void:
 	story.name = "StoryMissions"
 	story.set_script(STORY_MISSIONS_SCRIPT)
 	add_child(story)
+
+func _spawn_side_activities() -> void:
+	var activities := Node3D.new()
+	activities.name = "SideActivities"
+	activities.set_script(SIDE_ACTIVITIES_SCRIPT)
+	add_child(activities)
+
+func _spawn_city_events() -> void:
+	var events := CanvasLayer.new()
+	events.name = "CityEvents"
+	events.set_script(CITY_EVENTS_SCRIPT)
+	add_child(events)
+
+func _spawn_achievement_manager() -> void:
+	var achievements := CanvasLayer.new()
+	achievements.name = "AchievementManager"
+	achievements.set_script(ACHIEVEMENT_MANAGER_SCRIPT)
+	add_child(achievements)
+
+func _spawn_emote_controller() -> void:
+	var emotes := CanvasLayer.new()
+	emotes.name = "EmoteController"
+	emotes.set_script(EMOTE_CONTROLLER_SCRIPT)
+	add_child(emotes)
+
+func _spawn_opening_sequence() -> void:
+	var intro := CanvasLayer.new()
+	intro.name = "OpeningSequence"
+	intro.set_script(OPENING_SEQUENCE_SCRIPT)
+	add_child(intro)
