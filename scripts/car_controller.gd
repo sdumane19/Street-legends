@@ -37,6 +37,7 @@ var headlights_on := false
 var _headlights: Array[SpotLight3D] = []
 var _brake_lights: Array[MeshInstance3D] = []
 var _indicator_lights: Array[MeshInstance3D] = []
+var _reverse_lights: Array[MeshInstance3D] = []
 var _indicator_mode := 0
 var _indicator_clock := 0.0
 
@@ -56,6 +57,7 @@ func _ready() -> void:
 	_build_headlights()
 	_build_brake_lights()
 	_build_indicator_lights()
+	_build_reverse_lights()
 	_build_camera()
 	_build_customisation_ui()
 
@@ -342,6 +344,7 @@ func _physics_process(delta: float) -> void:
 	steer = clamp(steer, -1.0, 1.0)
 	_steering_input = steer
 	_set_brake_lights(mobile_brake or (throttle < -0.05 and speed > 1.0))
+	_set_reverse_lights(throttle < -0.05 and speed <= 1.0)
 	if mobile_brake:
 		speed = move_toward(speed, 0.0, braking * delta)
 	elif throttle > 0.0:
@@ -510,3 +513,25 @@ func _set_indicator(direction: int) -> void:
 
 func _toggle_hazard_lights() -> void:
 	_set_indicator(2)
+
+func _build_reverse_lights() -> void:
+	for side in [-0.62,0.62]:
+		var lamp := MeshInstance3D.new()
+		var shape := BoxMesh.new()
+		shape.size = Vector3(0.22,0.12,0.06)
+		lamp.mesh = shape
+		lamp.position = Vector3(side,0.94,2.025)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.72,0.78,0.82)
+		material.emission_enabled = true
+		material.emission = Color(0.8,0.9,1.0)
+		material.emission_energy_multiplier = 0.08
+		lamp.material_override = material
+		visual_root.add_child(lamp)
+		_reverse_lights.append(lamp)
+
+func _set_reverse_lights(active: bool) -> void:
+	for lamp in _reverse_lights:
+		var material := lamp.material_override as StandardMaterial3D
+		if material != null:
+			material.emission_energy_multiplier = 1.5 if active else 0.08
