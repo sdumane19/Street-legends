@@ -295,3 +295,14 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - **Reactive brake lights:** the starter vehicle's rear brake lamps brighten when the player brakes or slows to a stop using reverse input.
 
 **Implementation note:** These are procedural world and gameplay additions. The new scripts are integrated into the world loader and the job definitions have been expanded. GitHub file commits and retrieval are checked; Godot runtime testing remains pending. Landmark placement, collision, lighting, job distances, and mobile performance still need in-engine QA.
+
+
+## Vehicle lighting and commercial district update
+- **Turn indicators:** the starter vehicle now has animated front and rear amber indicator lamps. Press Z for left and X for right; press the same direction again to switch the indicator off. Android has separate left and right signal buttons.
+- **Hazard flashers:** press V to toggle both sides together.
+- **Reverse lamps:** two white rear lamps illuminate when reverse is selected at low speed.
+- **Commercial storefronts:** added three original district shop exteriors: Corner Mart (groceries), Threads (streetwear) and City Cuts (barber). These are currently visual landmarks; full shop interiors and purchase interactions are a separate future feature.
+
+**Controls:** Z = left indicator; X = right indicator; V = hazard flashers. Android LEFT SIGNAL and SIGNAL RIGHT buttons control turn indicators.
+
+**QA note:** The vehicle lighting and storefront scripts are committed and integrated. Repository file retrieval has been checked. Godot runtime testing is still pending, including indicator blink timing, Android button layout, lamp visibility, and storefront placement. The new storefronts are exterior scenery, not yet enterable shops.
