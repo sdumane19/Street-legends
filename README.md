@@ -334,3 +334,10 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - Vehicle steering input is smoothed, and steering sensitivity reduces as speed rises to make high-speed cornering more controlled.
 - Vehicle profiles apply their handling values when selected from the dealership; ownership and active selection continue to save locally.
 - These are distinct handling profiles on the current shared procedural starter-car mesh, not five separate detailed 3D vehicle models. Runtime testing in Godot remains pending.
+
+
+### Vehicle cabin and driver display update
+- Added a visible procedural cabin with front seats, rear seat shapes, dashboard fascia, illuminated centre display, centre console and a steering wheel that turns with player steering input.
+- Expanded the driving HUD into a driver display with live speed, fuel, vehicle condition, a simulated gear indicator and estimated engine RPM bar.
+- Cabin geometry is a lightweight visual prototype inside the existing shared car mesh; it is not a fully modelled or animated interior, and no first-person cockpit camera is included yet.
+- Godot runtime testing remains pending.
