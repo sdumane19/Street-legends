@@ -37,7 +37,7 @@ func _ready() -> void:
 	stack.add_child(resume)
 	var profile := Button.new()
 	profile.text = "PLAYER PROFILE  (K)"
-	profile.pressed.connect(func(): get_viewport().set_input_as_handled(); Input.action_press("ui_cancel"))
+	profile.pressed.connect(_open_profile)
 	stack.add_child(profile)
 	var quit := Button.new()
 	quit.text = "QUIT TO DESKTOP"
@@ -49,6 +49,12 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_toggle_pause()
+
+func _open_profile() -> void:
+	var profile := get_parent().get_node_or_null("PlayerStatsPanel")
+	if profile != null and profile.has_method("_toggle"):
+		profile.call("_toggle")
+	_toggle_pause()
 
 func _toggle_pause() -> void:
 	_open = not _open
