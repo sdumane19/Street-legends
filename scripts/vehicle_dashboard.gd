@@ -3,6 +3,9 @@ extends CanvasLayer
 var _car: Node
 var _panel: PanelContainer
 var _stats: Label
+var _gear_label: Label
+var _rpm_label: Label
+var _rpm_bar: ProgressBar
 
 func _ready() -> void:
 	var root := Control.new()
@@ -20,9 +23,26 @@ func _ready() -> void:
 	_panel.offset_bottom = -18
 	_panel.visible = false
 	root.add_child(_panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 3)
+	_panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "DRIVER DISPLAY"
+	heading.add_theme_font_size_override("font_size", 12)
+	stack.add_child(heading)
 	_stats = Label.new()
-	_stats.add_theme_font_size_override("font_size",15)
-	_panel.add_child(_stats)
+	_stats.add_theme_font_size_override("font_size", 17)
+	stack.add_child(_stats)
+	_gear_label = Label.new()
+	_gear_label.add_theme_font_size_override("font_size", 13)
+	stack.add_child(_gear_label)
+	_rpm_label = Label.new()
+	_rpm_label.add_theme_font_size_override("font_size", 12)
+	stack.add_child(_rpm_label)
+	_rpm_bar = ProgressBar.new()
+	_rpm_bar.custom_minimum_size.y = 8
+	_rpm_bar.show_percentage = false
+	stack.add_child(_rpm_bar)
 
 func _process(_delta: float) -> void:
 	if _car == null or not is_instance_valid(_car):
