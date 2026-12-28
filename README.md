@@ -225,3 +225,15 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Mission introductions and completion scenes now use a dialogue panel with speaker names, sequential lines and a Continue button.
 - Keyboard E and the Android INTERACT control advance dialogue; mission objectives begin after the introduction and rewards are paid after the completion conversation.
 - Dialogue is original fictional writing. These are lightweight in-engine scenes rather than pre-rendered cinematics or voice-acted sequences.
+
+
+## Five new gameplay modules
+- **Opening sequence:** a first-launch, three-card cinematic-style introduction with keyboard, mouse and touch controls; it can be advanced or skipped and is remembered locally.
+- **District event bulletin:** rotating community-market, city-showcase, evening-life and neighbourhood clean-up announcements.
+- **Side activities:** three optional gold-marker activities around the park, mall and airport, each with an in-game cash reward. Completed activities cannot be claimed repeatedly during the same session.
+- **Achievement manager:** checks city-job, story-chapter and friendship milestones, awards one-time cash bonuses and saves unlocked achievements locally.
+- **Player emotes:** a mobile EMOTE button and keyboard G cycle through wave, cheer and thumbs-up gestures using the player's articulated arm pivots.
+
+**Controls added:** G = cycle player emotes; mobile players can tap EMOTE. The opening sequence accepts E / Enter / Space, mouse click or touch to advance; Escape skips it.
+
+**Implementation note:** These are lightweight procedural/in-engine systems using the existing project foundation. They are committed and wired into the city startup, but Godot runtime testing has not yet been performed. Visual fidelity, timing, mobile layout and save interactions still need an in-engine QA pass.
