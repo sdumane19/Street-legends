@@ -42,6 +42,11 @@ const CITY_BUS_SCRIPT = preload("res://scripts/city_bus.gd")
 const DISTRICT_SIGNS_SCRIPT = preload("res://scripts/district_signs.gd")
 const PARKING_ZONES_SCRIPT = preload("res://scripts/parking_zones.gd")
 const CITY_RADIO_SCRIPT = preload("res://scripts/city_radio.gd")
+const GPS_WAYPOINTS_SCRIPT = preload("res://scripts/gps_waypoints.gd")
+const MINIMAP_HUD_SCRIPT = preload("res://scripts/minimap_hud.gd")
+const VEHICLE_DASHBOARD_SCRIPT = preload("res://scripts/vehicle_dashboard.gd")
+const TRANSPORT_HUBS_SCRIPT = preload("res://scripts/transport_hubs.gd")
+const MARKET_STALLS_SCRIPT = preload("res://scripts/market_stalls.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -92,6 +97,11 @@ func _ready() -> void:
 	_spawn_district_signs()
 	_spawn_parking_zones()
 	_spawn_city_radio()
+	_spawn_gps_waypoints()
+	_spawn_minimap_hud()
+	_spawn_vehicle_dashboard()
+	_spawn_transport_hubs()
+	_spawn_market_stalls()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -595,3 +605,33 @@ func _spawn_city_radio() -> void:
 	radio.name = "CityRadio"
 	radio.set_script(CITY_RADIO_SCRIPT)
 	add_child(radio)
+
+func _spawn_gps_waypoints() -> void:
+	var gps := CanvasLayer.new()
+	gps.name = "GPSWaypoints"
+	gps.set_script(GPS_WAYPOINTS_SCRIPT)
+	add_child(gps)
+
+func _spawn_minimap_hud() -> void:
+	var minimap := CanvasLayer.new()
+	minimap.name = "MiniMapHUD"
+	minimap.set_script(MINIMAP_HUD_SCRIPT)
+	add_child(minimap)
+
+func _spawn_vehicle_dashboard() -> void:
+	var dashboard := CanvasLayer.new()
+	dashboard.name = "VehicleDashboard"
+	dashboard.set_script(VEHICLE_DASHBOARD_SCRIPT)
+	add_child(dashboard)
+
+func _spawn_transport_hubs() -> void:
+	var hubs := Node3D.new()
+	hubs.name = "TransportHubs"
+	hubs.set_script(TRANSPORT_HUBS_SCRIPT)
+	add_child(hubs)
+
+func _spawn_market_stalls() -> void:
+	var market := Node3D.new()
+	market.name = "StreetMarket"
+	market.set_script(MARKET_STALLS_SCRIPT)
+	add_child(market)
