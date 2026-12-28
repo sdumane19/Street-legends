@@ -316,6 +316,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_toggle_vehicle()
+		elif event.keycode == KEY_C:
+			_toggle_customisation()
 		elif event.keycode == KEY_L:
 			_toggle_headlights()
 		elif event.keycode == KEY_Z:
