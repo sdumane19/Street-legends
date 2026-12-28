@@ -36,6 +36,9 @@ var fuel_level: float = 100.0
 var headlights_on := false
 var _headlights: Array[SpotLight3D] = []
 var _brake_lights: Array[MeshInstance3D] = []
+var _indicator_lights: Array[MeshInstance3D] = []
+var _indicator_mode := 0
+var _indicator_clock := 0.0
 
 func _ready() -> void:
 	add_to_group("player_vehicle")
@@ -50,6 +53,7 @@ func _ready() -> void:
 	_build_damage_visuals()
 	_build_headlights()
 	_build_brake_lights()
+	_build_indicator_lights()
 	_build_camera()
 	_build_customisation_ui()
 
@@ -265,6 +269,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_customisation()
 		elif event.keycode == KEY_L:
 			_toggle_headlights()
+		elif event.keycode == KEY_Z:
+			_set_indicator(-1)
+		elif event.keycode == KEY_X:
+			_set_indicator(1)
 	elif driving and event is InputEventScreenTouch:
 		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
 			_touch_look_index = event.index
@@ -299,6 +307,17 @@ func _exit_vehicle() -> void:
 		driver.call("set_driving_mode", false)
 	speed = 0.0
 	velocity = Vector3.ZERO
+
+func _process(delta: float) -> void:
+	if _indicator_mode == 0:
+		return
+	_indicator_clock += delta
+	var lit := fmod(_indicator_clock, 0.8) < 0.4
+	for data in _indicator_lights:
+		var side := int(data.get_meta("side"))
+		var material := data.material_override as StandardMaterial3D
+		if material != null:
+			material.emission_energy_multiplier = 2.8 if lit and (_indicator_mode == 2 or side == _indicator_mode) else 0.08
 
 func _physics_process(delta: float) -> void:
 	if not driving:
@@ -455,3 +474,35 @@ func _set_brake_lights(active: bool) -> void:
 		var material := lamp.material_override as StandardMaterial3D
 		if material != null:
 			material.emission_energy_multiplier = 2.2 if active else 0.15
+
+func _build_indicator_lights() -> void:
+	for side in [-1,1]:
+		for z in [-1.98,1.99]:
+			var lamp := MeshInstance3D.new()
+			var shape := BoxMesh.new()
+			shape.size = Vector3(0.24,0.12,0.07)
+			lamp.mesh = shape
+			lamp.position = Vector3(float(side)*0.78,0.94,z)
+			var material := StandardMaterial3D.new()
+			material.albedo_color = Color(0.85,0.28,0.025)
+			material.emission_enabled = true
+			material.emission = Color(1.0,0.22,0.015)
+			material.emission_energy_multiplier = 0.08
+			lamp.material_override = material
+			lamp.set_meta("side",side)
+			visual_root.add_child(lamp)
+			_indicator_lights.append(lamp)
+
+func _set_indicator(direction: int) -> void:
+	_indicator_mode = 0 if _indicator_mode == direction else direction
+	if direction == 2:
+		_indicator_mode = 2
+	_indicator_clock = 0.0
+	if _indicator_mode == 0:
+		for lamp in _indicator_lights:
+			var material := lamp.material_override as StandardMaterial3D
+			if material != null:
+				material.emission_energy_multiplier = 0.08
+
+func _toggle_hazard_lights() -> void:
+	_set_indicator(2)
