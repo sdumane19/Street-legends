@@ -33,8 +33,11 @@ var vehicle_condition: float = 100.0
 var _damage_marks: Array[MeshInstance3D] = []
 var _impact_cooldown := 0.0
 var fuel_level: float = 100.0
+var headlights_on := false
+var _headlights: Array[SpotLight3D] = []
 
 func _ready() -> void:
+	add_to_group("player_vehicle")
 	mobile_controls = get_tree().get_first_node_in_group("mobile_controls")
 	if mobile_controls != null:
 		mobile_controls.interact_tapped.connect(_toggle_vehicle)
@@ -42,6 +45,7 @@ func _ready() -> void:
 			mobile_controls.customise_tapped.connect(_toggle_customisation)
 	_build_vehicle()
 	_build_damage_visuals()
+	_build_headlights()
 	_build_camera()
 	_build_customisation_ui()
 
@@ -255,6 +259,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_vehicle()
 		elif event.keycode == KEY_C:
 			_toggle_customisation()
+		elif event.keycode == KEY_L:
+			_toggle_headlights()
 	elif driving and event is InputEventScreenTouch:
 		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
 			_touch_look_index = event.index
@@ -403,3 +409,22 @@ func set_vehicle_profile(profile: Dictionary) -> void:
 		var material := target.material_override as StandardMaterial3D
 		if material != null:
 			material.albedo_color = paint
+
+func _build_headlights() -> void:
+	for side in [-0.62,0.62]:
+		var lamp := SpotLight3D.new()
+		lamp.name = "FrontHeadlight"
+		lamp.position = Vector3(side,0.96,-2.02)
+		lamp.rotation.x = deg_to_rad(-4.0)
+		lamp.spot_range = 34.0
+		lamp.spot_angle = 34.0
+		lamp.light_energy = 1.8
+		lamp.shadow_enabled = false
+		lamp.visible = false
+		visual_root.add_child(lamp)
+		_headlights.append(lamp)
+
+func _toggle_headlights() -> void:
+	headlights_on = not headlights_on
+	for lamp in _headlights:
+		lamp.visible = headlights_on
