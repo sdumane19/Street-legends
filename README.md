@@ -217,3 +217,11 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 - Completing chapters rewards in-game cash through the existing city wallet; mission progress and the active objective are saved locally in `user://outlaw_story.cfg`.
 - Start or resume the next chapter at the CITY STORY board using E or the Android INTERACT button. Reach the blue destination marker and interact to complete each chapter.
 - This first story arc focuses on community activities and safe fictional missions. Additional chapters, dialogue scenes and cinematic sequences can be added later.
+
+
+### Story characters and dialogue scenes
+- Added three named story contacts who appear in the city: Thandi Mokoena at the mission board, Kabelo Dlamini near City Hospital and Zola Naidoo near the airport.
+- Story contacts use the existing procedural pedestrian characters and can also be approached for ordinary NPC conversations.
+- Mission introductions and completion scenes now use a dialogue panel with speaker names, sequential lines and a Continue button.
+- Keyboard E and the Android INTERACT control advance dialogue; mission objectives begin after the introduction and rewards are paid after the completion conversation.
+- Dialogue is original fictional writing. These are lightweight in-engine scenes rather than pre-rendered cinematics or voice-acted sequences.
