@@ -284,3 +284,14 @@ These systems are procedural additions to the existing city. Godot runtime testi
 **New controls:** G = next GPS destination; L = toggle vehicle headlights; Android HEADLIGHTS button = toggle vehicle headlights.
 
 **Implementation and QA note:** These are procedural gameplay/UI additions. GitHub commits and file retrieval are checked, but no Godot runtime test has been performed. GPS destination placement, minimap scaling, vehicle light rendering, Android HUD overlap and new landmark placement still require in-engine QA. The minimap is currently a schematic district map, not a turn-by-turn road-routing system.
+
+
+## Streetscape and city-life expansion
+- **Street furniture:** six procedural public benches and four litter bins add everyday detail around parks and pedestrian routes.
+- **Bus shelters:** three marked shelters have been added at Northside, Airport Link and South Market stops.
+- **City billboards:** three original branded signs advertise Moshate Security, Grand City Mall and Outlaw International.
+- **Pedestrian crossings:** six sets of high-visibility zebra crossing markings have been placed at central and district roads.
+- **Expanded city jobs:** Airport Shuttle pays $650 for the market-to-airport route; Northside Delivery pays $425 for a community supply delivery.
+- **Reactive brake lights:** the starter vehicle's rear brake lamps brighten when the player brakes or slows to a stop using reverse input.
+
+**Implementation note:** These are procedural world and gameplay additions. The new scripts are integrated into the world loader and the job definitions have been expanded. GitHub file commits and retrieval are checked; Godot runtime testing remains pending. Landmark placement, collision, lighting, job distances, and mobile performance still need in-engine QA.
