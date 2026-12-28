@@ -237,3 +237,13 @@ A polished, enormous open world with the scale and fidelity of a major AAA relea
 **Controls added:** G = cycle player emotes; mobile players can tap EMOTE. The opening sequence accepts E / Enter / Space, mouse click or touch to advance; Escape skips it.
 
 **Implementation note:** These are lightweight procedural/in-engine systems using the existing project foundation. They are committed and wired into the city startup, but Godot runtime testing has not yet been performed. Visual fidelity, timing, mobile layout and save interactions still need an in-engine QA pass.
+
+
+## Five more player and world systems
+- **Golden city tokens:** eight collectible tokens across the district, each awarding $75 once; collection state is saved locally.
+- **Landmark discovery:** five named city locations trigger a discovery notice and are saved in the local profile.
+- **District compass:** a compact directional compass and player coordinate readout.
+- **Player profile panel:** press K to view wallet balance, completed city jobs and story chapter progress.
+- **Pause menu:** Escape opens a pause overlay with Resume, Player Profile and Quit to Desktop controls.
+
+These systems are procedural additions to the existing city. Godot runtime testing remains pending; pause/input handling, collectible positions and mobile layout need in-engine QA.
