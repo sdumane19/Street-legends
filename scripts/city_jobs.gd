@@ -52,6 +52,9 @@ var _prompt_label: Label
 var _profile_label: Label
 var _outfit_label: Label
 var _destination_marker: MeshInstance3D
+var _taxi_passenger: Node3D
+var _taxi_phase := ""
+var _taxi_pickup := Vector3.ZERO
 
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
@@ -170,15 +173,71 @@ func _interact() -> void:
 			return
 		_start_job(station_index)
 	else:
-		var destination: Vector3 = _active_job["destination"]
-		if _actor_position().distance_to(destination) <= 6.0:
-			_complete_job()
+		if str(_active_job.get("name", "")) == "CITY TAXI" and _taxi_phase == "PICKUP":
+			if _actor_position().distance_to(_taxi_pickup) <= 6.0:
+				_board_taxi_passenger()
+		else:
+			var destination: Vector3 = _active_job["destination"]
+			if _actor_position().distance_to(destination) <= 6.0:
+				_complete_job()
 
 func _start_job(index: int) -> void:
 	_active_job = JOBS[index].duplicate(true)
+	if str(_active_job["name"]) == "CITY TAXI":
+		_taxi_phase = "PICKUP"
+		_taxi_pickup = Vector3(16.5, 0.2, 22.0)
+		_spawn_taxi_passenger()
+		_set_destination_marker(_taxi_pickup)
+		_status_label.text = "CITY TAXI\nPassenger waiting at the pickup point."
+		_prompt_label.text = "Drive or walk to the passenger and press E / INTERACT."
+	else:
+		_set_destination_marker(_active_job["destination"])
+		_status_label.text = str(_active_job["name"]) + "\n" + str(_active_job["detail"])
+		_prompt_label.text = "JOB ACCEPTED — reach the marked destination, then interact."
+	_update_hud()
+
+func _spawn_taxi_passenger() -> void:
+	if _taxi_passenger != null and is_instance_valid(_taxi_passenger):
+		_taxi_passenger.queue_free()
+	_taxi_passenger = Node3D.new()
+	_taxi_passenger.name = "TaxiPassenger"
+	_taxi_passenger.position = _taxi_pickup
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.27
+	torso_mesh.height = 0.82
+	torso.mesh = torso_mesh
+	var shirt := StandardMaterial3D.new()
+	shirt.albedo_color = Color(0.16, 0.34, 0.62)
+	torso.material_override = shirt
+	torso.position.y = 1.05
+	_taxi_passenger.add_child(torso)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.19
+	head.mesh = head_mesh
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.43, 0.25, 0.17)
+	head.material_override = skin
+	head.position.y = 1.68
+	_taxi_passenger.add_child(head)
+	var label := Label3D.new()
+	label.text = "TAXI PASSENGER\nPICKUP"
+	label.position.y = 2.25
+	label.font_size = 28
+	label.pixel_size = 0.009
+	label.modulate = Color(1.0, 0.86, 0.45)
+	_taxi_passenger.add_child(label)
+	add_child(_taxi_passenger)
+
+func _board_taxi_passenger() -> void:
+	_taxi_phase = "DROPOFF"
+	if _taxi_passenger != null and is_instance_valid(_taxi_passenger):
+		_taxi_passenger.queue_free()
+	_taxi_passenger = null
 	_set_destination_marker(_active_job["destination"])
-	_status_label.text = str(_active_job["name"]) + "\n" + str(_active_job["detail"])
-	_prompt_label.text = "JOB ACCEPTED — reach the marked destination, then interact."
+	_status_label.text = "PASSENGER ON BOARD\nTake them to the marked destination."
+	_prompt_label.text = "Passenger picked up — drive to the drop-off point."
 	_update_hud()
 
 func _complete_job() -> void:
@@ -188,6 +247,10 @@ func _complete_job() -> void:
 	_save_profile()
 	var completed_name := str(_active_job["name"])
 	_active_job.clear()
+	_taxi_phase = ""
+	if _taxi_passenger != null and is_instance_valid(_taxi_passenger):
+		_taxi_passenger.queue_free()
+	_taxi_passenger = null
 	if _destination_marker != null:
 		_destination_marker.queue_free()
 		_destination_marker = null
@@ -248,11 +311,18 @@ func _update_hud() -> void:
 	if _outfit_label != null:
 		_outfit_label.text = "OUTFIT  •  " + ["MIDNIGHT BLUE", "CITY GREEN", "SUNSET RED"][outfit_index] + "  •  Press C to change"
 	if not _active_job.is_empty():
-		var destination: Vector3 = _active_job["destination"]
-		var distance := int(_actor_position().distance_to(destination))
-		_status_label.text = str(_active_job["name"]) + "  •  $" + str(_active_job["reward"]) + "\nDestination: " + str(distance) + " m away"
+		var target: Vector3 = _active_job["destination"]
+		var target_label := "Destination"
+		if str(_active_job.get("name", "")) == "CITY TAXI" and _taxi_phase == "PICKUP":
+			target = _taxi_pickup
+			target_label = "Passenger pickup"
+		var distance := int(_actor_position().distance_to(target))
+		_status_label.text = str(_active_job["name"]) + "  •  $" + str(_active_job["reward"]) + "\n" + target_label + ": " + str(distance) + " m away"
 		if distance <= 6:
-			_prompt_label.text = "DESTINATION REACHED — press E / INTERACT to collect payment."
+			if target_label == "Passenger pickup":
+				_prompt_label.text = "PASSENGER WAITING — press E / INTERACT to pick them up."
+			else:
+				_prompt_label.text = "DESTINATION REACHED — press E / INTERACT to collect payment."
 		return
 	var station_index := _nearest_station()
 	if station_index >= 0:
