@@ -52,6 +52,7 @@ const BUS_SHELTERS_SCRIPT = preload("res://scripts/bus_shelters.gd")
 const CITY_BILLBOARDS_SCRIPT = preload("res://scripts/city_billboards.gd")
 const CROSSWALKS_SCRIPT = preload("res://scripts/crosswalks.gd")
 const STOREFRONTS_SCRIPT = preload("res://scripts/storefronts.gd")
+const SHOP_INTERACTIONS_SCRIPT = preload("res://scripts/shop_interactions.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -112,6 +113,7 @@ func _ready() -> void:
 	_spawn_city_billboards()
 	_spawn_crosswalks()
 	_spawn_storefronts()
+	_spawn_shop_interactions()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -675,3 +677,9 @@ func _spawn_storefronts() -> void:
 	stores.name = "DistrictStorefronts"
 	stores.set_script(STOREFRONTS_SCRIPT)
 	add_child(stores)
+
+func _spawn_shop_interactions() -> void:
+	var shops := Node3D.new()
+	shops.name = "ShopInteractions"
+	shops.set_script(SHOP_INTERACTIONS_SCRIPT)
+	add_child(shops)
