@@ -10,6 +10,7 @@ signal workshop_tapped
 signal repair_tapped
 signal refuel_tapped
 signal airport_tapped
+signal headlights_tapped
 
 var move_vector: Vector2 = Vector2.ZERO
 var sprinting: bool = false
@@ -91,6 +92,19 @@ func _build_touch_controls(root: Control) -> void:
 	airport_button.add_theme_font_size_override("font_size",13)
 	airport_button.pressed.connect(func(): airport_tapped.emit())
 	root.add_child(airport_button)
+	var lights_button := Button.new()
+	lights_button.text = "HEADLIGHTS"
+	lights_button.anchor_left = 1.0
+	lights_button.anchor_right = 1.0
+	lights_button.anchor_top = 0.0
+	lights_button.anchor_bottom = 0.0
+	lights_button.offset_left = -190
+	lights_button.offset_right = -18
+	lights_button.offset_top = 142
+	lights_button.offset_bottom = 190
+	lights_button.add_theme_font_size_override("font_size",13)
+	lights_button.pressed.connect(func(): headlights_tapped.emit())
+	root.add_child(lights_button)
 	var customise_button := Button.new()
 	customise_button.text = "GARAGE / CUSTOMISE"
 	customise_button.anchor_left = 0.5
