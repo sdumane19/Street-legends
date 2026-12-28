@@ -37,12 +37,18 @@ const CITY_COMPASS_SCRIPT = preload("res://scripts/city_compass.gd")
 const PLAYER_STATS_SCRIPT = preload("res://scripts/player_stats_panel.gd")
 const PAUSE_MENU_SCRIPT = preload("res://scripts/pause_menu.gd")
 const PRODUCTION_SPLASH_SCRIPT = preload("res://scripts/production_splash.gd")
+const WEATHER_MANAGER_SCRIPT = preload("res://scripts/weather_manager.gd")
+const CITY_BUS_SCRIPT = preload("res://scripts/city_bus.gd")
+const DISTRICT_SIGNS_SCRIPT = preload("res://scripts/district_signs.gd")
+const PARKING_ZONES_SCRIPT = preload("res://scripts/parking_zones.gd")
+const CITY_RADIO_SCRIPT = preload("res://scripts/city_radio.gd")
 
 func _ready() -> void:
 	_build_environment()
 	_spawn_day_night_manager()
 	_build_city_block()
 	_build_outer_district()
+	_build_expanded_neighbourhoods()
 	_spawn_traffic_signals()
 	var controls := CanvasLayer.new()
 	controls.set_script(MOBILE_CONTROLS_SCRIPT)
@@ -81,6 +87,11 @@ func _ready() -> void:
 	_spawn_city_compass()
 	_spawn_player_stats()
 	_spawn_pause_menu()
+	_spawn_weather_manager()
+	_spawn_city_bus()
+	_spawn_district_signs()
+	_spawn_parking_zones()
+	_spawn_city_radio()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -295,7 +306,13 @@ func _spawn_pedestrians() -> void:
 		[Vector3(-7.0, 0.15, -13.4), Vector3(7.0, 0.15, -13.4)],
 		[Vector3(7.0, 0.15, 13.4), Vector3(-7.0, 0.15, 13.4)],
 		[Vector3(-24.0, 0.15, -19.0), Vector3(-24.0, 0.15, -27.0)],
-		[Vector3(24.0, 0.15, 19.0), Vector3(24.0, 0.15, 27.0)]
+		[Vector3(24.0, 0.15, 19.0), Vector3(24.0, 0.15, 27.0)],
+		[Vector3(-116.0,0.15,-8.0),Vector3(-116.0,0.15,8.0)],
+		[Vector3(116.0,0.15,8.0),Vector3(116.0,0.15,-8.0)],
+		[Vector3(-8.0,0.15,116.0),Vector3(8.0,0.15,116.0)],
+		[Vector3(8.0,0.15,-116.0),Vector3(-8.0,0.15,-116.0)],
+		[Vector3(-142.0,0.15,-20.0),Vector3(-142.0,0.15,-35.0)],
+		[Vector3(142.0,0.15,20.0),Vector3(142.0,0.15,35.0)]
 	]
 	for i in range(routes.size()):
 		var pedestrian := Node3D.new()
@@ -310,7 +327,11 @@ func _spawn_traffic() -> void:
 		[Vector3(-3.4, 0.15, 68.0), Vector3(-3.4, 0.15, -68.0), Color(0.12, 0.38, 0.72), 9.0],
 		[Vector3(3.4, 0.15, -68.0), Vector3(3.4, 0.15, 68.0), Color(0.72, 0.18, 0.08), 8.2],
 		[Vector3(-68.0, 0.15, 3.4), Vector3(68.0, 0.15, 3.4), Color(0.68, 0.62, 0.34), 8.7],
-		[Vector3(68.0, 0.15, -3.4), Vector3(-68.0, 0.15, -3.4), Color(0.18, 0.48, 0.32), 9.4]
+		[Vector3(68.0, 0.15, -3.4), Vector3(-68.0, 0.15, -3.4), Color(0.18, 0.48, 0.32), 9.4],
+		[Vector3(-118.0,0.15,-3.4),Vector3(118.0,0.15,-3.4),Color(0.76,0.68,0.42),8.6],
+		[Vector3(118.0,0.15,3.4),Vector3(-118.0,0.15,3.4),Color(0.28,0.36,0.48),8.9],
+		[Vector3(-3.4,0.15,-118.0),Vector3(-3.4,0.15,118.0),Color(0.20,0.46,0.34),8.1],
+		[Vector3(3.4,0.15,118.0),Vector3(3.4,0.15,-118.0),Color(0.56,0.22,0.14),8.4]
 	]
 	for i in range(traffic_routes.size()):
 		var traffic_car := Node3D.new()
@@ -517,3 +538,60 @@ func _spawn_production_splash() -> void:
 	splash.name = "LockedVisionProductionSplash"
 	splash.set_script(PRODUCTION_SPLASH_SCRIPT)
 	add_child(splash)
+
+func _build_expanded_neighbourhoods() -> void:
+	# Extend the walkable city floor beyond the original downtown block.
+	_add_box(Vector3(280,0.5,280),Vector3(0,-0.29,0),Color(0.18,0.20,0.19),true)
+	for axis in [-1.0,1.0]:
+		_add_box(Vector3(12,0.12,280),Vector3(axis*120.0,0.04,0),Color(0.075,0.08,0.09),false)
+		_add_box(Vector3(280,0.12,12),Vector3(0,0.04,axis*120.0),Color(0.075,0.08,0.09),false)
+		_add_box(Vector3(2.5,0.035,280),Vector3(axis*113.2,0.12,0),Color(0.42,0.42,0.40),false)
+		_add_box(Vector3(2.5,0.035,280),Vector3(axis*126.8,0.12,0),Color(0.42,0.42,0.40),false)
+		_add_box(Vector3(280,0.035,2.5),Vector3(0,0.12,axis*113.2),Color(0.42,0.42,0.40),false)
+		_add_box(Vector3(280,0.035,2.5),Vector3(0,0.12,axis*126.8),Color(0.42,0.42,0.40),false)
+	var lots := [
+		Vector3(-153,0,-153),Vector3(153,0,-153),Vector3(-153,0,153),Vector3(153,0,153),
+		Vector3(-174,0,-72),Vector3(174,0,-72),Vector3(-174,0,72),Vector3(174,0,72),
+		Vector3(-72,0,-174),Vector3(72,0,-174),Vector3(-72,0,174),Vector3(72,0,174)
+	]
+	var colours := [Color(0.46,0.38,0.29),Color(0.30,0.38,0.42),Color(0.42,0.43,0.39),Color(0.34,0.33,0.38)]
+	for i in range(lots.size()):
+		var h := 8.0 + float((i*5)%5)*2.2
+		_add_box(Vector3(16,h,16),lots[i]+Vector3(0,h*0.5,0),colours[i%colours.size()])
+		_add_building_windows(lots[i],h,16.0,16.0)
+	# Small green pocket parks create visual breaks between residential blocks.
+	for park_pos in [Vector3(-150,0.08,0),Vector3(150,0.08,0),Vector3(0,0.08,150)]:
+		_add_box(Vector3(20,0.16,18),park_pos,Color(0.14,0.27,0.15),false)
+		for offset in [Vector3(-6,0,0),Vector3(6,0,0)]:
+			_add_box(Vector3(0.35,2.2,0.35),park_pos+offset+Vector3(0,1.1,0),Color(0.25,0.16,0.10),false)
+			_add_box(Vector3(2.2,2.2,2.2),park_pos+offset+Vector3(0,2.7,0),Color(0.12,0.30,0.15),false)
+
+func _spawn_weather_manager() -> void:
+	var weather := Node.new()
+	weather.name = "WeatherManager"
+	weather.set_script(WEATHER_MANAGER_SCRIPT)
+	add_child(weather)
+
+func _spawn_city_bus() -> void:
+	var bus := Node3D.new()
+	bus.name = "CityBus_01"
+	bus.set_script(CITY_BUS_SCRIPT)
+	add_child(bus)
+
+func _spawn_district_signs() -> void:
+	var signs := Node3D.new()
+	signs.name = "DistrictSigns"
+	signs.set_script(DISTRICT_SIGNS_SCRIPT)
+	add_child(signs)
+
+func _spawn_parking_zones() -> void:
+	var parking := Node3D.new()
+	parking.name = "PublicParkingZones"
+	parking.set_script(PARKING_ZONES_SCRIPT)
+	add_child(parking)
+
+func _spawn_city_radio() -> void:
+	var radio := CanvasLayer.new()
+	radio.name = "CityRadio"
+	radio.set_script(CITY_RADIO_SCRIPT)
+	add_child(radio)
