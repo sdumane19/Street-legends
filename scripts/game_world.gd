@@ -9,6 +9,7 @@ const LOAD_SHEDDING_SCRIPT = preload("res://scripts/load_shedding_manager.gd")
 const TRAFFIC_SIGNALS_SCRIPT = preload("res://scripts/traffic_signals.gd")
 const DAY_NIGHT_SCRIPT = preload("res://scripts/day_night_manager.gd")
 const CITY_JOBS_SCRIPT = preload("res://scripts/city_jobs.gd")
+const STORY_MISSIONS_SCRIPT = preload("res://scripts/story_missions.gd")
 const DEALERSHIP_SCRIPT = preload("res://scripts/vehicle_dealership.gd")
 const CHARACTER_CREATOR_SCRIPT = preload("res://scripts/character_creator.gd")
 const CLOTHING_STORE_SCRIPT = preload("res://scripts/clothing_store.gd")
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_spawn_pedestrians()
 	_spawn_traffic()
 	_spawn_city_jobs()
+	_spawn_story_missions()
 	_spawn_vehicle_dealership()
 	_spawn_character_creator()
 	_spawn_clothing_store()
@@ -420,3 +422,10 @@ func _spawn_detention_facility() -> void:
 	facility.name = "CityDetentionFacility"
 	facility.set_script(DETENTION_SCRIPT)
 	add_child(facility)
+
+
+func _spawn_story_missions() -> void:
+	var story := Node3D.new()
+	story.name = "StoryMissions"
+	story.set_script(STORY_MISSIONS_SCRIPT)
+	add_child(story)
