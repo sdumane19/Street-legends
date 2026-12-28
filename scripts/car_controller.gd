@@ -15,6 +15,9 @@ var driving := false
 var speed := 0.0
 var camera: Camera3D
 var camera_pivot: Node3D
+var camera_spring: SpringArm3D
+var camera_mode: int = 0
+var camera_mode_names: Array[String] = ["CHASE", "HOOD", "COCKPIT"]
 var mobile_controls: Node
 var _touch_look_index: int = -1
 var _look_pitch: float = -0.12
@@ -57,6 +60,8 @@ func _ready() -> void:
 			mobile_controls.headlights_tapped.connect(_toggle_headlights)
 		if mobile_controls.has_signal("indicator_tapped"):
 			mobile_controls.indicator_tapped.connect(_set_indicator)
+		if mobile_controls.has_signal("camera_tapped"):
+			mobile_controls.camera_tapped.connect(_cycle_camera_mode)
 	_build_vehicle()
 	_build_interior()
 	_build_damage_visuals()
@@ -297,10 +302,10 @@ func _build_camera() -> void:
 	camera_pivot = Node3D.new()
 	camera_pivot.position.y = 2.1
 	add_child(camera_pivot)
-	var spring := SpringArm3D.new()
-	spring.spring_length = 7.0
-	spring.margin = 0.25
-	camera_pivot.add_child(spring)
+	camera_spring = SpringArm3D.new()
+	camera_spring.spring_length = 7.0
+	camera_spring.margin = 0.25
+	camera_pivot.add_child(camera_spring)
 	camera = Camera3D.new()
 	camera.current = false
 	camera.fov = 78.0
@@ -311,8 +316,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_toggle_vehicle()
-		elif event.keycode == KEY_C:
-			_toggle_customisation()
 		elif event.keycode == KEY_L:
 			_toggle_headlights()
 		elif event.keycode == KEY_Z:
@@ -321,6 +324,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_indicator(1)
 		elif event.keycode == KEY_V:
 			_toggle_hazard_lights()
+		elif event.keycode == KEY_B:
+			_cycle_camera_mode()
 	elif driving and event is InputEventScreenTouch:
 		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.38:
 			_touch_look_index = event.index
@@ -330,6 +335,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_pivot.rotate_y(-event.relative.x * touch_sensitivity)
 		_look_pitch = clamp(_look_pitch - event.relative.y * touch_sensitivity, -0.48, 0.18)
 		camera_pivot.rotation.x = _look_pitch
+
+func _cycle_camera_mode() -> void:
+	if not driving or camera_spring == null:
+		return
+	camera_mode = (camera_mode + 1) % camera_mode_names.size()
+	camera_pivot.rotation = Vector3.ZERO
+	_look_pitch = -0.12
+	match camera_mode:
+		0:
+			camera_pivot.position = Vector3(0.0, 2.1, 0.0)
+			camera_spring.spring_length = 7.0
+			camera_pivot.rotation.x = _look_pitch
+		1:
+			camera_pivot.position = Vector3(0.0, 1.72, -1.55)
+			camera_spring.spring_length = 0.08
+		2:
+			camera_pivot.position = Vector3(-0.48, 1.56, -0.28)
+			camera_spring.spring_length = 0.04
+	camera.current = true
+	print("Driving camera: ", camera_mode_names[camera_mode])
 
 func _toggle_vehicle() -> void:
 	if driving:
@@ -343,10 +368,18 @@ func _enter_vehicle() -> void:
 	driver.visible = false
 	driver.set_collision_layer_value(1, false)
 	driver.set_collision_mask_value(1, false)
+	camera_mode = 0
+	camera_pivot.position = Vector3(0.0, 2.1, 0.0)
+	camera_spring.spring_length = 7.0
+	camera_pivot.rotation = Vector3(_look_pitch, 0.0, 0.0)
 	camera.current = true
 
 func _exit_vehicle() -> void:
 	driving = false
+	camera.current = false
+	camera_mode = 0
+	camera_pivot.position = Vector3(0.0, 2.1, 0.0)
+	camera_spring.spring_length = 7.0
 	if driver != null:
 		driver.global_position = global_position + global_transform.basis.x * 2.2 + Vector3.UP * 0.2
 		driver.visible = true
