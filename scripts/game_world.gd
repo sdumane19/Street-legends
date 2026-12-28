@@ -36,6 +36,7 @@ const LANDMARK_DISCOVERY_SCRIPT = preload("res://scripts/landmark_discovery.gd")
 const CITY_COMPASS_SCRIPT = preload("res://scripts/city_compass.gd")
 const PLAYER_STATS_SCRIPT = preload("res://scripts/player_stats_panel.gd")
 const PAUSE_MENU_SCRIPT = preload("res://scripts/pause_menu.gd")
+const PRODUCTION_SPLASH_SCRIPT = preload("res://scripts/production_splash.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -73,6 +74,7 @@ func _ready() -> void:
 	_spawn_city_events()
 	_spawn_achievement_manager()
 	_spawn_emote_controller()
+	_spawn_production_splash()
 	_spawn_opening_sequence()
 	_spawn_collectible_tokens()
 	_spawn_landmark_discovery()
@@ -509,3 +511,9 @@ func _spawn_pause_menu() -> void:
 	pause_menu.name = "PauseMenu"
 	pause_menu.set_script(PAUSE_MENU_SCRIPT)
 	add_child(pause_menu)
+
+func _spawn_production_splash() -> void:
+	var splash := CanvasLayer.new()
+	splash.name = "LockedVisionProductionSplash"
+	splash.set_script(PRODUCTION_SPLASH_SCRIPT)
+	add_child(splash)
