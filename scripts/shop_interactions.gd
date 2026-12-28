@@ -7,6 +7,7 @@ const SHOPS := [
 ]
 var _jobs: Node
 var _player: Node3D
+var _creator: Node
 var _car: Node3D
 var _active_shop := -1
 var _panel: PanelContainer
@@ -17,6 +18,7 @@ var _purchases := {}
 func _ready() -> void:
 	_jobs = get_node_or_null("../CityJobs")
 	_player = get_tree().get_first_node_in_group("player") as Node3D
+	_creator = get_node_or_null("../CharacterCreator")
 	_car = get_tree().get_first_node_in_group("player_vehicle") as Node3D
 	var controls := get_tree().get_first_node_in_group("mobile_controls")
 	if controls != null and controls.has_signal("interact_tapped"):
@@ -132,7 +134,17 @@ func _buy(index: int) -> void:
 	var key := str(_active_shop)+"_"+str(index)
 	_purchases[key] = int(_purchases.get(key,0))+1
 	_save_purchases()
+	_apply_purchase_effect(_active_shop, index)
 	_status.text = "PURCHASED  "+str(item["name"])+"\nRemaining: $"+str(_jobs.cash)
+
+func _apply_purchase_effect(shop_index: int, item_index: int) -> void:
+	if _creator == null:
+		return
+	if shop_index == 1 and _creator.has_method("apply_shop_outfit"):
+		var outfit_map := [1, 3, 4]
+		_creator.call("apply_shop_outfit", outfit_map[item_index])
+	elif shop_index == 2 and _creator.has_method("apply_shop_haircut"):
+		_creator.call("apply_shop_haircut", item_index)
 
 func _load_purchases() -> void:
 	var config := ConfigFile.new()
