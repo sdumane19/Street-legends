@@ -256,3 +256,18 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - It appears on each fresh game launch; the story introduction retains its separate once-only save behaviour.
 - This is a lightweight studio ident, not a Unity engine dependency or a pre-rendered video.
 - Godot runtime testing remains pending, including mobile aspect-ratio and transition checks.
+
+
+## Expanded city and everyday transport update
+- **Connected outer neighbourhoods:** the walkable ground footprint now extends beyond the original downtown area, with additional perimeter roads, twelve procedural building blocks and three small green pocket parks.
+- **District population:** six additional pedestrian route pairs extend ambient foot traffic into the new neighbourhoods.
+- **Traffic density:** four additional ambient vehicle routes extend traffic along the outer connector roads.
+- **City bus:** an original procedural public bus follows a loop route across the expanded city and pauses briefly at each end of its route.
+- **Weather cycle:** clear, cloudy and misty conditions rotate during play, adjusting ambient light, sun intensity and distance fog.
+- **District signage:** five readable road signs identify Downtown, Northside Residential, East Market District, Airport Connector and West Industrial.
+- **Public parking markings:** simple marked parking bays and public-parking signs have been added around key destinations.
+- **City radio interface:** press J to open the fictional in-game radio selector and cycle between four station identities. This is a station-selection UI; it does not stream licensed music or audio.
+
+**Controls added:** J = open/close City Radio; use the on-screen arrows to change station.
+
+**Implementation note:** The new city geometry, bus, weather, signs, parking and radio systems are procedural Godot systems. Repository commits and file retrieval have been checked, but Godot runtime testing remains pending. In particular, the expanded map needs collision, route, mobile performance, weather-property and UI layout QA. The bus is a lightweight loop-route prototype, not a full traffic-aware public transport simulation.
