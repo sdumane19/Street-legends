@@ -271,3 +271,16 @@ These systems are procedural additions to the existing city. Godot runtime testi
 **Controls added:** J = open/close City Radio; use the on-screen arrows to change station.
 
 **Implementation note:** The new city geometry, bus, weather, signs, parking and radio systems are procedural Godot systems. Repository commits and file retrieval have been checked, but Godot runtime testing remains pending. In particular, the expanded map needs collision, route, mobile performance, weather-property and UI layout QA. The bus is a lightweight loop-route prototype, not a full traffic-aware public transport simulation.
+
+
+## GPS, navigation and city-life expansion
+- **City GPS:** cycle through Downtown, City Hospital, International Airport, Grand City Mall and Northside Park using G; the GPS displays destination distance and a visible in-world beacon. On-screen previous/next buttons are included.
+- **Mini-map HUD:** a compact top-right district map marks the player, key roads and major destinations.
+- **Vehicle dashboard:** when driving, a lower-left dashboard displays live speed in km/h, fuel percentage and vehicle condition.
+- **Vehicle headlights:** the starter vehicle now has two front spotlights that can be toggled with L on keyboard or the Android HEADLIGHTS button.
+- **Transport hubs:** taxi rank, Northside bus stop, airport shuttle and mall pick-up point have marked signs and waiting pads.
+- **Street market:** three procedural market stalls add a produce stand, general market and street-goods stall to the East Market area.
+
+**New controls:** G = next GPS destination; L = toggle vehicle headlights; Android HEADLIGHTS button = toggle vehicle headlights.
+
+**Implementation and QA note:** These are procedural gameplay/UI additions. GitHub commits and file retrieval are checked, but no Godot runtime test has been performed. GPS destination placement, minimap scaling, vehicle light rendering, Android HUD overlap and new landmark placement still require in-engine QA. The minimap is currently a schematic district map, not a turn-by-turn road-routing system.
