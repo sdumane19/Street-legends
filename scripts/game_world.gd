@@ -31,6 +31,11 @@ const CITY_EVENTS_SCRIPT = preload("res://scripts/city_events.gd")
 const SIDE_ACTIVITIES_SCRIPT = preload("res://scripts/side_activities.gd")
 const ACHIEVEMENT_MANAGER_SCRIPT = preload("res://scripts/achievement_manager.gd")
 const EMOTE_CONTROLLER_SCRIPT = preload("res://scripts/emote_controller.gd")
+const COLLECTIBLE_TOKENS_SCRIPT = preload("res://scripts/collectible_tokens.gd")
+const LANDMARK_DISCOVERY_SCRIPT = preload("res://scripts/landmark_discovery.gd")
+const CITY_COMPASS_SCRIPT = preload("res://scripts/city_compass.gd")
+const PLAYER_STATS_SCRIPT = preload("res://scripts/player_stats_panel.gd")
+const PAUSE_MENU_SCRIPT = preload("res://scripts/pause_menu.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -69,6 +74,11 @@ func _ready() -> void:
 	_spawn_achievement_manager()
 	_spawn_emote_controller()
 	_spawn_opening_sequence()
+	_spawn_collectible_tokens()
+	_spawn_landmark_discovery()
+	_spawn_city_compass()
+	_spawn_player_stats()
+	_spawn_pause_menu()
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -469,3 +479,33 @@ func _spawn_opening_sequence() -> void:
 	intro.name = "OpeningSequence"
 	intro.set_script(OPENING_SEQUENCE_SCRIPT)
 	add_child(intro)
+
+func _spawn_collectible_tokens() -> void:
+	var tokens := Node3D.new()
+	tokens.name = "CollectibleTokens"
+	tokens.set_script(COLLECTIBLE_TOKENS_SCRIPT)
+	add_child(tokens)
+
+func _spawn_landmark_discovery() -> void:
+	var discoveries := CanvasLayer.new()
+	discoveries.name = "LandmarkDiscovery"
+	discoveries.set_script(LANDMARK_DISCOVERY_SCRIPT)
+	add_child(discoveries)
+
+func _spawn_city_compass() -> void:
+	var compass := CanvasLayer.new()
+	compass.name = "CityCompass"
+	compass.set_script(CITY_COMPASS_SCRIPT)
+	add_child(compass)
+
+func _spawn_player_stats() -> void:
+	var stats := CanvasLayer.new()
+	stats.name = "PlayerStatsPanel"
+	stats.set_script(PLAYER_STATS_SCRIPT)
+	add_child(stats)
+
+func _spawn_pause_menu() -> void:
+	var pause_menu := CanvasLayer.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.set_script(PAUSE_MENU_SCRIPT)
+	add_child(pause_menu)
