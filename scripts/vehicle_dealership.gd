@@ -1,9 +1,11 @@
 extends Node3D
 
 const VEHICLES: Array[Dictionary] = [
-	{"id": "starter", "name": "CITY HATCH", "price": 0, "description": "Your reliable starter ride.", "top_speed": 25.0, "acceleration": 16.0, "reverse_speed": 9.0, "paint": Color(0.72, 0.055, 0.035)},
-	{"id": "sport", "name": "STREET SPORT", "price": 3200, "description": "A quicker street-focused setup.", "top_speed": 32.0, "acceleration": 21.0, "reverse_speed": 10.0, "paint": Color(0.04, 0.22, 0.68)},
-	{"id": "touring", "name": "GRAND TOURER", "price": 5800, "description": "A higher-speed touring setup.", "top_speed": 38.0, "acceleration": 18.0, "reverse_speed": 11.0, "paint": Color(0.08, 0.48, 0.25)}
+	{"id": "starter", "name": "CITY HATCH", "price": 0, "description": "Your reliable starter ride.", "top_speed": 25.0, "acceleration": 16.0, "reverse_speed": 9.0, "reverse_acceleration": 9.0, "braking": 24.0, "steering": 1.45, "coast_drag": 5.0, "paint": Color(0.72, 0.055, 0.035)},
+	{"id": "sport", "name": "STREET SPORT", "price": 3200, "description": "Quick acceleration and sharper cornering.", "top_speed": 32.0, "acceleration": 21.0, "reverse_speed": 10.0, "reverse_acceleration": 10.0, "braking": 27.0, "steering": 1.62, "coast_drag": 4.2, "paint": Color(0.04, 0.22, 0.68)},
+	{"id": "touring", "name": "GRAND TOURER", "price": 5800, "description": "High cruising speed with stable, measured handling.", "top_speed": 38.0, "acceleration": 18.0, "reverse_speed": 11.0, "reverse_acceleration": 9.5, "braking": 29.0, "steering": 1.28, "coast_drag": 3.8, "paint": Color(0.08, 0.48, 0.25)},
+	{"id": "utility", "name": "NORTHSTAR SUV", "price": 7600, "description": "A heavier utility setup with confident braking.", "top_speed": 30.0, "acceleration": 14.0, "reverse_speed": 8.0, "reverse_acceleration": 8.0, "braking": 31.0, "steering": 1.12, "coast_drag": 6.0, "paint": Color(0.22, 0.24, 0.27)},
+	{"id": "rally", "name": "RALLY RS", "price": 9200, "description": "Responsive acceleration and agile road handling.", "top_speed": 35.0, "acceleration": 23.0, "reverse_speed": 10.0, "reverse_acceleration": 10.0, "braking": 28.0, "steering": 1.72, "coast_drag": 4.5, "paint": Color(0.78, 0.32, 0.06)}
 ]
 
 var _player: Node3D
