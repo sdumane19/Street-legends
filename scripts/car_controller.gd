@@ -413,9 +413,14 @@ func _begin_driver_slide(entering: bool) -> void:
 	driver.call("set_driving_mode", true)
 	driver.set_collision_layer_value(1, false)
 	driver.set_collision_mask_value(1, false)
-	_driver_transition_start = driver.global_position
-	_driver_transition_end = global_transform * (Vector3(-0.48, 0.82, -0.55) if entering else Vector3(-0.48, 0.82, -0.55))
-	if not entering:
+	var seat_position: Vector3 = global_transform * Vector3(-0.48, 0.82, -0.55)
+	if entering:
+		_driver_transition_start = driver.global_position
+		_driver_transition_end = seat_position
+	else:
+		driver.global_position = seat_position
+		_driver_transition_start = seat_position
+		_driver_transition_end = global_transform * Vector3(-2.0, 0.15, -0.45)
 		driver.visible = true
 	_start_door_action(5 if entering else 6)
 
