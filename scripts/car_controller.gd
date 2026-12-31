@@ -53,6 +53,9 @@ var _door_action: int = 0
 var _door_progress: float = 0.0
 var _door_duration: float = 0.42
 var _door_open_angle: float = deg_to_rad(58.0)
+var _driver_transition_start: Vector3 = Vector3.ZERO
+var _driver_transition_end: Vector3 = Vector3.ZERO
+var _driver_transition_height: float = 0.28
 
 func _ready() -> void:
 	add_to_group("player_vehicle")
@@ -403,14 +406,22 @@ func _start_door_action(action: int) -> void:
 	_door_action = action
 	_door_progress = 0.0
 
-func _finish_enter_vehicle() -> void:
+func _begin_driver_slide(entering: bool) -> void:
 	if driver == null:
 		_door_action = 0
 		return
-	driver.visible = false
+	driver.call("set_driving_mode", true)
 	driver.set_collision_layer_value(1, false)
 	driver.set_collision_mask_value(1, false)
-	driver.call("set_driving_mode", true)
+	_driver_transition_start = driver.global_position
+	_driver_transition_end = global_transform * (Vector3(-0.48, 0.82, -0.55) if entering else Vector3(-0.48, 0.82, -0.55))
+	if not entering:
+		driver.visible = true
+	_start_door_action(5 if entering else 6)
+
+func _complete_driver_entry() -> void:
+	if driver != null:
+		driver.visible = false
 	driving = true
 	camera_mode = 0
 	camera_pivot.position = Vector3(0.0, 2.1, 0.0)
@@ -419,10 +430,9 @@ func _finish_enter_vehicle() -> void:
 	camera.current = true
 	_start_door_action(2)
 
-func _finish_exit_vehicle() -> void:
+func _complete_driver_exit() -> void:
 	if driver != null:
-		driver.global_position = global_position + global_transform.basis.x * -2.2 + Vector3.UP * 0.2
-		driver.visible = true
+		driver.global_position = global_transform * Vector3(-2.0, 0.15, -0.45)
 		driver.set_collision_layer_value(1, true)
 		driver.set_collision_mask_value(1, true)
 		driver.call("set_driving_mode", false)
@@ -459,21 +469,31 @@ func _process(delta: float) -> void:
 		_door_progress = minf(1.0, _door_progress + delta / _door_duration)
 		var eased := _door_progress * _door_progress * (3.0 - 2.0 * _door_progress)
 		var opening := _door_action == 1 or _door_action == 3
-		for index in range(_door_pivots.size()):
-			var side := -1.0 if index == 0 else 1.0
-			_door_pivots[index].rotation.y = side * _door_open_angle * (eased if opening else 1.0 - eased)
+		if _door_action == 5 or _door_action == 6:
+			if driver != null:
+				var arc := sin(_door_progress * PI) * _driver_transition_height
+				driver.global_position = _driver_transition_start.lerp(_driver_transition_end, eased) + Vector3.UP * arc
+				driver.global_rotation.y = lerp_angle(driver.global_rotation.y, global_rotation.y + PI * 0.5, 5.0 * delta)
+		else:
+			for index in range(_door_pivots.size()):
+				var side := -1.0 if index == 0 else 1.0
+				_door_pivots[index].rotation.y = side * _door_open_angle * (eased if opening else 1.0 - eased)
 		if _door_progress >= 1.0:
 			match _door_action:
 				1:
-					_finish_enter_vehicle()
+					_begin_driver_slide(true)
 				2:
 					_set_doors_open(false)
 					_door_action = 0
 				3:
-					_finish_exit_vehicle()
+					_begin_driver_slide(false)
 				4:
 					_set_doors_open(false)
 					_door_action = 0
+				5:
+					_complete_driver_entry()
+				6:
+					_complete_driver_exit()
 	if _indicator_mode == 0:
 		return
 	_indicator_clock += delta
