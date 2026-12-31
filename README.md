@@ -364,3 +364,9 @@ These systems are procedural additions to the existing city. Godot runtime testi
 - Exiting is allowed while the vehicle is nearly stopped; the door opens, the character appears beside the vehicle, and the door closes.
 - Keyboard **E** and the Android **INTERACT / CAR** button use the same transition. Repeated interaction is ignored while a door animation is in progress.
 - This is a lightweight procedural animation prototype. Character walking-to-door motion, detailed door handles/hinges and collision-aware door clearance remain future polish. Godot runtime testing remains pending.
+
+### Character slide-in and slide-out vehicle transitions
+- Vehicle entry and exit now include a short eased character movement between the nearby standing position and the driver's seat area while the door is open.
+- The character is temporarily held out of physics/collision during the scripted transition, then hidden for driving or restored beside the vehicle after exiting.
+- The movement uses a small vertical arc to soften the transition rather than an instant position snap.
+- This remains a procedural transition prototype: it does not yet use a full skeletal sit/stand animation, hand-on-door interaction or foot placement. Godot runtime testing remains pending.
